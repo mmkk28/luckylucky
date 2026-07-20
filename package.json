@@ -4,8 +4,7 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vercel dev",
-    "dev:frontend": "vite",
+    "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "format": "prettier --write .",

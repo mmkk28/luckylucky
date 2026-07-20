@@ -31,16 +31,16 @@ GEMINI_API_KEY=...
 ### Start the dev server
 
 ```bash
-npm run dev        # starts Vercel dev server (frontend + backend) on http://localhost:3000
+npx vercel dev     # starts Vite frontend + api/ functions together on http://localhost:3000
 ```
 
-Or run them separately:
+Or frontend only (API calls will 404):
 
 ```bash
-npm run dev:frontend   # Vite only on http://localhost:5173 (proxies /api to :3000)
+npm run dev        # Vite only on http://localhost:5173
 ```
 
-`vercel dev` serves both the Vite frontend and the `api/` functions together, which is the closest match to the production environment.
+`npx vercel dev` is the closest match to production — it serves both the frontend and the Vercel Functions together.
 
 ### Other commands
 
