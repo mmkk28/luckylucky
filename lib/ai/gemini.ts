@@ -17,7 +17,7 @@ export class GeminiClient extends BaseAIClient {
 
   protected async _callApi(prompt: string): Promise<string> {
     const response = await this.client.models.generateContent({
-      model: 'gemini-2.0-flash',
+      model: process.env.GEMINI_MODEL ?? 'gemini-2.5-flash',
       contents: prompt,
       config: { systemInstruction: SYSTEM_PROMPT },
     })
