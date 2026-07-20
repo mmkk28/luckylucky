@@ -25,16 +25,22 @@ npm install
 Create a `.env.local` file at the project root:
 
 ```
-ANTHROPIC_API_KEY=sk-...
+GEMINI_API_KEY=...
 ```
 
 ### Start the dev server
 
 ```bash
-npm run dev
+npx vercel dev     # starts Vite frontend + api/ functions together on http://localhost:3000
 ```
 
-Open [http://localhost:5173](http://localhost:5173). The frontend proxies `/api/*` requests to the Vercel Functions backend via Vite's dev proxy (configured once LUC-11 is done).
+Or frontend only (API calls will 404):
+
+```bash
+npm run dev        # Vite only on http://localhost:5173
+```
+
+`npx vercel dev` is the closest match to production — it serves both the frontend and the Vercel Functions together.
 
 ### Other commands
 
@@ -71,8 +77,8 @@ npm run preview  # serve the production build locally
 | Styling | Emotion styled |
 | Linting | oxlint |
 | Formatting | Prettier |
-| Backend | Vercel Functions (Node + TS) — LUC-11 |
-| AI client | Provider-agnostic BaseAIClient wrapper — LUC-12 |
+| Backend | Vercel Functions (Node + TS) |
+| AI | Gemini 2.0 Flash via `@google/genai`, provider-agnostic `BaseAIClient` wrapper |
 | Deployment | Vercel — LUC-13 |
 
 ---
