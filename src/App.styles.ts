@@ -1,18 +1,32 @@
 import styled from '@emotion/styled'
 
+export const PageBackground = styled.div<{ url?: string }>`
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: ${({ url }) =>
+    url ? `url(${url}) center / cover no-repeat` : '#f8f5f0'};
+  transition: background 0.4s ease;
+`
+
 export const Wrapper = styled.main`
   max-width: 600px;
   margin: 4rem auto;
-  padding: 0 1rem;
+  padding: 1.5rem;
   font-family: sans-serif;
+  background: rgba(255, 255, 255, 0.82);
+  border-radius: 16px;
+  backdrop-filter: blur(6px);
 `
 
 export const Title = styled.h1`
   margin-bottom: 0.5rem;
+  color: var(--ll-primary, #111);
 `
 
 export const Subtitle = styled.p`
-  color: #555;
+  color: var(--ll-primary, #555);
+  opacity: 0.8;
   margin-bottom: 1.5rem;
 `
 
@@ -20,16 +34,17 @@ export const BackButton = styled.button`
   background: none;
   border: none;
   padding: 0;
-  margin-bottom: 1.5rem;
+  margin-bottom: 1.25rem;
   font-size: 0.9rem;
-  color: #555;
+  color: var(--ll-primary, #555);
+  opacity: 0.7;
   cursor: pointer;
   display: flex;
   align-items: center;
   gap: 0.25rem;
 
   &:hover {
-    color: #111;
+    opacity: 1;
   }
 `
 
@@ -41,22 +56,38 @@ export const Form = styled.form`
 
 export const Label = styled.label`
   font-weight: 600;
+  color: var(--ll-primary, #111);
 `
 
 export const Input = styled.input`
   padding: 0.5rem;
   font-size: 1rem;
   border: 1px solid #ccc;
-  border-radius: 4px;
+  border-radius: 8px;
+
+  &:focus {
+    outline: 2px solid var(--ll-accent, #7c3aed);
+    border-color: transparent;
+  }
 `
 
 export const Button = styled.button`
-  padding: 0.6rem 1.2rem;
+  padding: 0.65rem 1.25rem;
   font-size: 1rem;
+  font-weight: 600;
   cursor: pointer;
+  border: none;
+  border-radius: 8px;
+  background: var(--ll-primary, #111);
+  color: var(--ll-light, #fff);
+  transition: opacity 0.15s ease;
+
+  &:hover:not(:disabled) {
+    opacity: 0.85;
+  }
 
   &:disabled {
-    opacity: 0.5;
+    opacity: 0.4;
     cursor: not-allowed;
   }
 `
@@ -69,12 +100,14 @@ export const ErrorMessage = styled.p`
 export const Response = styled.section`
   margin-top: 2rem;
   padding: 1rem 1.25rem;
-  border-left: 3px solid #555;
-  background: #f9f9f9;
+  border-left: 3px solid var(--ll-accent, #555);
+  background: color-mix(in srgb, var(--ll-light, #f9f9f9) 60%, white);
+  border-radius: 0 8px 8px 0;
   line-height: 1.7;
 
   p {
     margin: 0 0 1rem;
+    color: var(--ll-primary, #222);
   }
 
   p:last-child {

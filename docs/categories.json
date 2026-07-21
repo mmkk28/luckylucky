@@ -1,0 +1,47 @@
+[
+  {
+    "id": "love",
+    "label": "Love",
+    "emoji": "♥",
+    "questions": [
+      { "id": "love-1", "text": "Am I opening myself to love right now?" },
+      { "id": "love-2", "text": "What's holding me back in my relationships?" },
+      { "id": "love-3", "text": "What does my heart most need to hear?" }
+    ]
+  },
+  {
+    "id": "career",
+    "label": "Career & Money",
+    "emoji": "✦",
+    "questions": [
+      { "id": "career-1", "text": "What energy is surrounding my career path?" },
+      { "id": "career-2", "text": "What's blocking my financial flow?" },
+      { "id": "career-3", "text": "What opportunity am I not seeing?" }
+    ]
+  },
+  {
+    "id": "direction",
+    "label": "Life Direction",
+    "emoji": "◈",
+    "questions": [
+      { "id": "direction-1", "text": "What is the universe trying to tell me?" },
+      { "id": "direction-2", "text": "Where should I focus my energy right now?" },
+      { "id": "direction-3", "text": "What do I need to let go of?" }
+    ]
+  },
+  {
+    "id": "health",
+    "label": "Health",
+    "emoji": "❋",
+    "questions": [
+      { "id": "health-1", "text": "What does my body need from me right now?" },
+      { "id": "health-2", "text": "How can I better support my wellbeing?" }
+    ]
+  },
+  {
+    "id": "surprise",
+    "label": "Surprise Me",
+    "emoji": "✦",
+    "surpriseMe": true
+  }
+]
