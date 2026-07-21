@@ -1,20 +1,21 @@
 import { useState } from 'react'
 import personasData from '../docs/persona-schemas-final.json'
 import categoriesData from '../docs/categories.json'
+import deckData from '../docs/tarot-deck.json'
 import type { Persona } from '../lib/personas/types.js'
 import type { Category, Question } from '../lib/categories/types.js'
+import type { DrawnCard } from '../lib/cards/draw.js'
 import { PersonaPicker } from './components/PersonaPicker/PersonaPicker'
 import { CategoryPicker } from './components/CategoryPicker/CategoryPicker'
 import { QuestionPicker } from './components/QuestionPicker/QuestionPicker'
 import { PersonaHeader } from './components/PersonaHeader/PersonaHeader'
+import { ModePicker, type ReadingMode } from './components/ModePicker/ModePicker'
+import { QuickDraw } from './components/QuickDraw/QuickDraw'
 import {
   PageBackground,
   Wrapper,
   Title,
   Subtitle,
-  Form,
-  Label,
-  Input,
   Button,
   BackButton,
   ErrorMessage,
@@ -25,6 +26,7 @@ type Status = 'idle' | 'loading' | 'done' | 'error'
 
 const personas = personasData as Persona[]
 const categories = categoriesData as Category[]
+const deck = deckData as { id: string; name: string }[]
 
 function getRandomQuestion(): Question {
   const pool = categories.flatMap((c) => c.questions ?? [])
@@ -35,13 +37,13 @@ function App() {
   const [personaId, setPersonaId] = useState<string | null>(null)
   const [categoryId, setCategoryId] = useState<string | null>(null)
   const [question, setQuestion] = useState<Question | null>(null)
-  const [customQuestion, setCustomQuestion] = useState('')
+  const [mode, setMode] = useState<ReadingMode | null>(null)
+  const [drawnCards, setDrawnCards] = useState<DrawnCard[]>([])
   const [response, setResponse] = useState('')
   const [status, setStatus] = useState<Status>('idle')
 
   const persona = personas.find((p) => p.id === personaId) ?? null
   const category = categories.find((c) => c.id === categoryId) ?? null
-
   const theme = persona?.themeTokens
 
   function handleSelectCategory(id: string) {
@@ -55,11 +57,14 @@ function App() {
   }
 
   function handleBack() {
-    if (question) {
-      setQuestion(null)
-      setCustomQuestion('')
+    if (drawnCards.length) {
+      setDrawnCards([])
       setResponse('')
       setStatus('idle')
+    } else if (mode) {
+      setMode(null)
+    } else if (question) {
+      setQuestion(null)
       if (category?.surpriseMe) setCategoryId(null)
     } else if (categoryId) {
       setCategoryId(null)
@@ -68,11 +73,8 @@ function App() {
     }
   }
 
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault()
-    const text = question?.text ?? customQuestion.trim()
-    if (!text || !personaId) return
-
+  async function handleDraw(cards: DrawnCard[]) {
+    setDrawnCards(cards)
     setStatus('loading')
     setResponse('')
 
@@ -80,7 +82,12 @@ function App() {
       const res = await fetch('/api/reading', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ question: text, personaId }),
+        body: JSON.stringify({
+          question: question?.text,
+          personaId,
+          categoryId,
+          cardsDrawn: cards,
+        }),
       })
       if (!res.ok) throw new Error(`${res.status}`)
       const data = await res.json()
@@ -91,13 +98,17 @@ function App() {
     }
   }
 
-  const backLabel = question
-    ? category?.label ?? 'Questions'
-    : categoryId
-      ? persona?.name ?? 'Back'
-      : personaId
-        ? 'Choose reader'
-        : null
+  const backLabel = drawnCards.length
+    ? 'Draw again'
+    : mode
+      ? 'Choose mode'
+      : question
+        ? category?.label ?? 'Questions'
+        : categoryId
+          ? persona?.name ?? 'Back'
+          : personaId
+            ? 'Choose reader'
+            : null
 
   const cssVars = theme
     ? ({
@@ -143,34 +154,36 @@ function App() {
           </>
         )}
 
-        {personaId && (question || (categoryId && category?.surpriseMe)) && (
+        {personaId && question && !mode && (
           <>
-            <Subtitle>{question?.text}</Subtitle>
-            <Form onSubmit={handleSubmit}>
-              <Label htmlFor="custom">Add more context (optional)</Label>
-              <Input
-                id="custom"
-                type="text"
-                value={customQuestion}
-                onChange={(e) => setCustomQuestion(e.target.value)}
-                placeholder="Any extra detail for the cards…"
-                disabled={status === 'loading'}
-              />
-              <Button type="submit" disabled={status === 'loading'}>
-                {status === 'loading' ? 'Reading…' : 'Get your reading'}
-              </Button>
-            </Form>
+            <Subtitle>How deep would you like to go?</Subtitle>
+            <ModePicker onSelect={setMode} />
+          </>
+        )}
+
+        {personaId && question && mode === 'quick' && !drawnCards.length && (
+          <QuickDraw deck={deck} onDraw={handleDraw} />
+        )}
+
+        {personaId && drawnCards.length > 0 && (
+          <>
+            {status === 'loading' && <Subtitle>The cards are speaking…</Subtitle>}
 
             {status === 'error' && (
               <ErrorMessage>Something went wrong. Try again.</ErrorMessage>
             )}
 
             {status === 'done' && response && (
-              <Response>
-                {response.split(/\n\n+/).map((para, i) => (
-                  <p key={i}>{para}</p>
-                ))}
-              </Response>
+              <>
+                <Response>
+                  {response.split(/\n\n+/).map((para, i) => (
+                    <p key={i}>{para}</p>
+                  ))}
+                </Response>
+                <Button style={{ marginTop: '1rem' }} onClick={handleBack}>
+                  Draw again
+                </Button>
+              </>
             )}
           </>
         )}
