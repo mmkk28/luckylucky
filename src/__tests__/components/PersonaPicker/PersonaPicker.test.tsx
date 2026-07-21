@@ -1,8 +1,8 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, it, expect, vi } from 'vitest'
-import { PersonaPicker } from './PersonaPicker'
-import type { Persona } from '../../../lib/personas/types.js'
+import { PersonaPicker } from '../../../../src/components/PersonaPicker/PersonaPicker'
+import type { Persona } from '../../../../lib/personas/types.js'
 
 const mockPersonas: Persona[] = [
   {
