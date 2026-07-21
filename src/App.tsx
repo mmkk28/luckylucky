@@ -5,6 +5,7 @@ import deckData from '../docs/tarot-deck.json'
 import type { Persona } from '../lib/personas/types.js'
 import type { Category, Question } from '../lib/categories/types.js'
 import type { DrawnCard } from '../lib/cards/draw.js'
+import type { FollowUp } from '../lib/ai/prompt.js'
 import { PersonaPicker } from './components/PersonaPicker/PersonaPicker'
 import { CategoryPicker } from './components/CategoryPicker/CategoryPicker'
 import { QuestionPicker } from './components/QuestionPicker/QuestionPicker'
@@ -16,10 +17,13 @@ import {
   Wrapper,
   Title,
   Subtitle,
+  Input,
   Button,
   BackButton,
   ErrorMessage,
   Response,
+  FollowUpSection,
+  FollowUpLabel,
 } from './App.styles'
 
 type Status = 'idle' | 'loading' | 'done' | 'error'
@@ -41,6 +45,9 @@ function App() {
   const [drawnCards, setDrawnCards] = useState<DrawnCard[]>([])
   const [response, setResponse] = useState('')
   const [status, setStatus] = useState<Status>('idle')
+  const [followUpHistory, setFollowUpHistory] = useState<FollowUp[]>([])
+  const [followUpInput, setFollowUpInput] = useState('')
+  const [followUpStatus, setFollowUpStatus] = useState<Status>('idle')
 
   const persona = personas.find((p) => p.id === personaId) ?? null
   const category = categories.find((c) => c.id === categoryId) ?? null
@@ -61,6 +68,9 @@ function App() {
       setDrawnCards([])
       setResponse('')
       setStatus('idle')
+      setFollowUpHistory([])
+      setFollowUpInput('')
+      setFollowUpStatus('idle')
     } else if (mode) {
       setMode(null)
     } else if (question) {
@@ -95,6 +105,40 @@ function App() {
       setStatus('done')
     } catch {
       setStatus('error')
+    }
+  }
+
+  async function handleFollowUp(e: React.FormEvent) {
+    e.preventDefault()
+    if (!followUpInput.trim()) return
+
+    const newHistory: FollowUp[] = [
+      ...followUpHistory,
+      { question: question?.text ?? '', reading: response },
+    ]
+
+    setFollowUpStatus('loading')
+
+    try {
+      const res = await fetch('/api/reading', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          question: followUpInput.trim(),
+          personaId,
+          categoryId,
+          cardsDrawn: drawnCards,
+          followUpHistory: newHistory,
+        }),
+      })
+      if (!res.ok) throw new Error(`${res.status}`)
+      const data = await res.json()
+      setFollowUpHistory(newHistory)
+      setResponse(data.reading)
+      setFollowUpInput('')
+      setFollowUpStatus('done')
+    } catch {
+      setFollowUpStatus('error')
     }
   }
 
@@ -168,11 +212,9 @@ function App() {
         {personaId && drawnCards.length > 0 && (
           <>
             {status === 'loading' && <Subtitle>The cards are speaking…</Subtitle>}
-
             {status === 'error' && (
               <ErrorMessage>Something went wrong. Try again.</ErrorMessage>
             )}
-
             {status === 'done' && response && (
               <>
                 <Response>
@@ -180,7 +222,28 @@ function App() {
                     <p key={i}>{para}</p>
                   ))}
                 </Response>
-                <Button style={{ marginTop: '1rem' }} onClick={handleBack}>
+
+                <FollowUpSection as="form" onSubmit={handleFollowUp}>
+                  <FollowUpLabel>Want to know more? Ask a follow-up.</FollowUpLabel>
+                  <Input
+                    type="text"
+                    value={followUpInput}
+                    onChange={(e) => setFollowUpInput(e.target.value)}
+                    placeholder="Ask the cards…"
+                    disabled={followUpStatus === 'loading'}
+                  />
+                  <Button
+                    type="submit"
+                    disabled={followUpStatus === 'loading' || !followUpInput.trim()}
+                  >
+                    {followUpStatus === 'loading' ? 'Reading…' : 'Show more'}
+                  </Button>
+                  {followUpStatus === 'error' && (
+                    <ErrorMessage>Something went wrong. Try again.</ErrorMessage>
+                  )}
+                </FollowUpSection>
+
+                <Button style={{ marginTop: '0.75rem' }} onClick={handleBack}>
                   Draw again
                 </Button>
               </>

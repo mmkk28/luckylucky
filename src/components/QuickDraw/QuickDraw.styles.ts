@@ -57,8 +57,23 @@ export const RevealImage = styled.img<{ reversed: boolean }>`
   height: 200px;
   object-fit: cover;
   border-radius: 8px;
+  border: 3px solid white;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
   transform: ${({ reversed }) => (reversed ? 'rotate(180deg)' : 'none')};
+`
+
+export const ShuffleButton = styled.button`
+  background: none;
+  border: none;
+  font-size: 0.85rem;
+  color: var(--ll-primary, #555);
+  opacity: 0.6;
+  cursor: pointer;
+  text-decoration: underline;
+
+  &:hover {
+    opacity: 1;
+  }
 `
 
 export const CardName = styled.p`

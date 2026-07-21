@@ -12,6 +12,7 @@ import {
   CardName,
   Orientation,
   Hint,
+  ShuffleButton,
 } from './QuickDraw.styles'
 
 type Props = {
@@ -27,6 +28,10 @@ export function QuickDraw({ deck, onDraw }: Props) {
     setDrawn(card)
   }
 
+  function handleShuffle() {
+    setDrawn(null)
+  }
+
   return (
     <Stage>
       {!drawn ? (
@@ -37,6 +42,7 @@ export function QuickDraw({ deck, onDraw }: Props) {
               <CardLayer key={offset} offset={offset} src={CARD_BACK_URL} alt="" />
             ))}
           </DeckWrapper>
+          <ShuffleButton onClick={handleShuffle}>Shuffle again</ShuffleButton>
         </>
       ) : (
         <>
@@ -50,6 +56,7 @@ export function QuickDraw({ deck, onDraw }: Props) {
             <Orientation>{drawn.isReversed ? 'Reversed' : 'Upright'}</Orientation>
           </RevealWrapper>
           <Button onClick={() => onDraw([drawn])}>Get my reading</Button>
+          <ShuffleButton onClick={handleShuffle}>Pick a different card</ShuffleButton>
         </>
       )}
     </Stage>

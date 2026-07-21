@@ -97,6 +97,20 @@ export const ErrorMessage = styled.p`
   margin-top: 1rem;
 `
 
+export const FollowUpSection = styled.div`
+  margin-top: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+`
+
+export const FollowUpLabel = styled.p`
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--ll-primary, #111);
+  opacity: 0.75;
+`
+
 export const Response = styled.section`
   margin-top: 2rem;
   padding: 1rem 1.25rem;
