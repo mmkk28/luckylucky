@@ -60,6 +60,7 @@ function App() {
       setCustomQuestion('')
       setResponse('')
       setStatus('idle')
+      if (category?.surpriseMe) setCategoryId(null)
     } else if (categoryId) {
       setCategoryId(null)
     } else {
