@@ -81,12 +81,14 @@ export const ShuffleLink = styled.button`
   border: none;
   padding: 0;
   font-size: 0.85rem;
-  color: var(--ll-accent, #7c3aed);
+  font-weight: 600;
+  color: var(--ll-primary, #333);
   cursor: pointer;
   text-decoration: underline;
-  text-underline-offset: 2px;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--ll-accent, #7c3aed);
 
   &:hover {
-    opacity: 0.75;
+    opacity: 0.65;
   }
 `
