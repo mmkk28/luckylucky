@@ -28,8 +28,8 @@
       "background": "candlelit-vignette",
       "animationPace": "slow-deliberate",
       "ambientAnimations": ["candle-flicker", "floating-dust", "slow-drifting-mist"],
-      "avatarUrl": "https://storage.googleapis.com/fortune-teller-assets/mystic/avatar.jpg",
-      "backgroundUrl": "https://storage.googleapis.com/fortune-teller-assets/mystic/background.jpg"
+      "avatarUrl": "https://storage.googleapis.com/fortune-teller-assets/personas/mystic-avatar.png",
+      "backgroundUrl": "https://storage.googleapis.com/fortune-teller-assets/personas/mystic-bg.png"
     }
   },
   {
@@ -61,8 +61,8 @@
       "background": "shifting-gradient-glitch",
       "animationPace": "fast-unpredictable",
       "ambientAnimations": ["rgb-glitch", "crt-flicker", "neon-pulse", "graffiti-animation"],
-      "avatarUrl": "https://storage.googleapis.com/fortune-teller-assets/trickster/avatar.jpg",
-      "backgroundUrl": "https://storage.googleapis.com/fortune-teller-assets/trickster/background.jpg"
+      "avatarUrl": "https://storage.googleapis.com/fortune-teller-assets/personas/trickster-avatar.png",
+      "backgroundUrl": "https://storage.googleapis.com/fortune-teller-assets/personas/trickster-bg.png"
     }
   },
   {
@@ -94,8 +94,8 @@
       "background": "warm-domestic-texture",
       "animationPace": "brisk",
       "ambientAnimations": ["tea-steam", "warm-light-flicker", "gentle-dust-particles"],
-      "avatarUrl": "https://storage.googleapis.com/fortune-teller-assets/auntie/avatar.jpg",
-      "backgroundUrl": "https://storage.googleapis.com/fortune-teller-assets/auntie/background.jpg"
+      "avatarUrl": "https://storage.googleapis.com/fortune-teller-assets/personas/auntie-avatar.png",
+      "backgroundUrl": "https://storage.googleapis.com/fortune-teller-assets/personas/auntie-bg.png"
     }
   },
   {
@@ -127,8 +127,8 @@
       "background": "venetian-blind-noir",
       "animationPace": "hard-cuts",
       "ambientAnimations": ["rain-on-windows", "cigarette-smoke", "slow-moving-blind-shadows", "desk-lamp-flicker"],
-      "avatarUrl": "https://storage.googleapis.com/fortune-teller-assets/detective/avatar.jpg",
-      "backgroundUrl": "https://storage.googleapis.com/fortune-teller-assets/detective/background.jpg"
+      "avatarUrl": "https://storage.googleapis.com/fortune-teller-assets/personas/detective-avatar.png",
+      "backgroundUrl": "https://storage.googleapis.com/fortune-teller-assets/personas/detective-bg.png"
     }
   }
 ]
