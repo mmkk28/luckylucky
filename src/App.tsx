@@ -142,17 +142,19 @@ function App() {
     }
   }
 
-  const backLabel = drawnCards.length
+  const backLabel = drawnCards.length && status === 'done'
     ? 'Draw again'
-    : mode
-      ? 'Choose mode'
-      : question
-        ? category?.label ?? 'Questions'
-        : categoryId
-          ? persona?.name ?? 'Back'
-          : personaId
-            ? 'Choose reader'
-            : null
+    : drawnCards.length
+      ? null
+      : mode
+        ? category?.label ?? 'Categories'
+        : question
+          ? category?.label ?? 'Categories'
+          : categoryId
+            ? 'Categories'
+            : personaId
+              ? 'Choose reader'
+              : null
 
   const cssVars = theme
     ? ({
