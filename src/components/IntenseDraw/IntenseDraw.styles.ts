@@ -32,7 +32,7 @@ export const Hint = styled.p`
 export const DeckWrapper = styled.div`
   position: relative;
   width: 90px;
-  height: 150px;
+  height: 168px;
   cursor: pointer;
 
   @media (prefers-reduced-motion: no-preference) {
@@ -43,7 +43,7 @@ export const DeckWrapper = styled.div`
 export const CardLayer = styled.img<{ offset: number }>`
   position: absolute;
   width: 90px;
-  height: 150px;
+  height: 168px;
   object-fit: cover;
   border-radius: 6px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
@@ -75,7 +75,7 @@ export const SlotLabel = styled.span`
 
 export const SlotCard = styled.img<{ reversed: boolean }>`
   width: 90px;
-  height: 150px;
+  height: 168px;
   object-fit: cover;
   border-radius: 6px;
   border: 2px solid white;
@@ -86,7 +86,7 @@ export const SlotCard = styled.img<{ reversed: boolean }>`
 
 export const SlotEmpty = styled.div`
   width: 90px;
-  height: 150px;
+  height: 168px;
   border-radius: 6px;
   border: 2px dashed var(--ll-primary, #ccc);
   opacity: 0.3;

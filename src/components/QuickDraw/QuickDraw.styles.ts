@@ -20,7 +20,7 @@ export const Stage = styled.div`
 export const DeckWrapper = styled.div`
   position: relative;
   width: 120px;
-  height: 200px;
+  height: 210px;
   cursor: pointer;
 
   @media (prefers-reduced-motion: no-preference) {
@@ -31,7 +31,7 @@ export const DeckWrapper = styled.div`
 export const CardLayer = styled.img<{ offset: number }>`
   position: absolute;
   width: 120px;
-  height: 200px;
+  height: 210px;
   object-fit: cover;
   border-radius: 8px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
@@ -54,7 +54,7 @@ export const RevealWrapper = styled.div`
 
 export const RevealImage = styled.img<{ reversed: boolean }>`
   width: 120px;
-  height: 200px;
+  height: 210px;
   object-fit: cover;
   border-radius: 8px;
   border: 3px solid white;
