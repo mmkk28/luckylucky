@@ -79,7 +79,7 @@ export const Button = styled.button`
   border: none;
   border-radius: 8px;
   background: var(--ll-primary, #111);
-  color: var(--ll-light, #fff);
+  color: #fff;
   transition: opacity 0.15s ease;
 
   &:hover:not(:disabled) {
