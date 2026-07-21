@@ -1,18 +1,8 @@
 import { useState } from 'react'
 import type { DrawnCard } from '../../../lib/cards/draw.js'
 import { drawCards } from '../../../lib/cards/draw.js'
-import { cardImageUrl, CARD_BACK_URL } from '../../../lib/cards/deck.js'
-import { Button } from '../../App.styles'
-import {
-  Stage,
-  DeckWrapper,
-  CardLayer,
-  RevealWrapper,
-  RevealImage,
-  CardName,
-  Hint,
-  ShuffleLink,
-} from './QuickDraw.styles'
+import { CARD_BACK_URL } from '../../../lib/cards/deck.js'
+import { Stage, DeckWrapper, CardLayer, Hint, ShuffleLink } from './QuickDraw.styles'
 
 type Props = {
   deck: { id: string; name: string }[]
@@ -20,44 +10,22 @@ type Props = {
 }
 
 export function QuickDraw({ deck, onDraw }: Props) {
-  const [drawn, setDrawn] = useState<DrawnCard | null>(null)
+  const [shuffleKey, setShuffleKey] = useState(0)
 
   function handlePick() {
     const [card] = drawCards(deck, 1)
-    setDrawn(card)
-  }
-
-  function handleShuffle() {
-    setDrawn(null)
+    onDraw([card])
   }
 
   return (
     <Stage>
-      {!drawn ? (
-        <>
-          <Hint>Focus on your question. Tap the deck when ready.</Hint>
-          <DeckWrapper onClick={handlePick} role="button" aria-label="Draw a card">
-            {[2, 1, 0].map((offset) => (
-              <CardLayer key={offset} offset={offset} src={CARD_BACK_URL} alt="" />
-            ))}
-          </DeckWrapper>
-          <ShuffleLink onClick={handleShuffle}>Shuffle again</ShuffleLink>
-        </>
-      ) : (
-        <>
-          <RevealWrapper>
-            <RevealImage
-              src={cardImageUrl(drawn.id)}
-              alt={drawn.name}
-              reversed={drawn.isReversed}
-            />
-            <CardName>
-              {drawn.name}{drawn.isReversed ? ' (Reversed)' : ''}
-            </CardName>
-          </RevealWrapper>
-          <Button onClick={() => onDraw([drawn])}>Get my reading</Button>
-        </>
-      )}
+      <Hint>Focus on your question. Tap the deck when ready.</Hint>
+      <DeckWrapper key={shuffleKey} onClick={handlePick} role="button" aria-label="Draw a card">
+        {[2, 1, 0].map((offset) => (
+          <CardLayer key={offset} offset={offset} src={CARD_BACK_URL} alt="" />
+        ))}
+      </DeckWrapper>
+      <ShuffleLink onClick={() => setShuffleKey((k) => k + 1)}>Shuffle again</ShuffleLink>
     </Stage>
   )
 }

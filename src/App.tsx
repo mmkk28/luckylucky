@@ -12,6 +12,8 @@ import { QuestionPicker } from './components/QuestionPicker/QuestionPicker'
 import { PersonaHeader } from './components/PersonaHeader/PersonaHeader'
 import { ModePicker, type ReadingMode } from './components/ModePicker/ModePicker'
 import { QuickDraw } from './components/QuickDraw/QuickDraw'
+import { RevealWrapper, RevealImage, CardName } from './components/QuickDraw/QuickDraw.styles'
+import { cardImageUrl } from '../lib/cards/deck.js'
 import {
   PageBackground,
   Wrapper,
@@ -213,6 +215,17 @@ function App() {
 
         {personaId && drawnCards.length > 0 && (
           <>
+            <RevealWrapper>
+              <RevealImage
+                src={cardImageUrl(drawnCards[0].id)}
+                alt={drawnCards[0].name}
+                reversed={drawnCards[0].isReversed}
+              />
+              <CardName>
+                {drawnCards[0].name}{drawnCards[0].isReversed ? ' (Reversed)' : ''}
+              </CardName>
+            </RevealWrapper>
+
             {status === 'loading' && <Subtitle>The cards are speaking…</Subtitle>}
             {status === 'error' && (
               <ErrorMessage>Something went wrong. Try again.</ErrorMessage>
@@ -244,10 +257,6 @@ function App() {
                     <ErrorMessage>Something went wrong. Try again.</ErrorMessage>
                   )}
                 </FollowUpSection>
-
-                <Button style={{ marginTop: '0.75rem' }} onClick={handleBack}>
-                  Draw again
-                </Button>
               </>
             )}
           </>
