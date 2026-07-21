@@ -174,11 +174,19 @@ function App() {
               ? 'Choose reader'
               : null
 
+  const LABEL_COLORS: Record<string, string> = {
+    mystic: '#4A1E2B',
+    trickster: '#0B3D2E',
+    auntie: '#B5442E',
+    detective: '#8B1E1E',
+  }
+
   const cssVars = theme
     ? ({
         '--ll-primary': theme.palette[0],
         '--ll-accent': theme.palette[1],
         '--ll-light': theme.palette[2],
+        '--ll-label': persona ? (LABEL_COLORS[persona.id] ?? theme.palette[0]) : theme.palette[0],
       } as React.CSSProperties)
     : {}
 
@@ -267,8 +275,13 @@ function App() {
             {status === 'loading' && <Subtitle>The cards are speaking…</Subtitle>}
             {status === 'error' && (
               <>
-                <ErrorMessage>{getErrorLine(personaId)}</ErrorMessage>
-                <Button onClick={() => handleDraw(drawnCards)} style={{ marginTop: '0.75rem' }}>
+                <ReadingSection>
+                  <ReadingLabel>Your reading</ReadingLabel>
+                  <Response>
+                    <p style={{ fontStyle: 'italic', opacity: 0.85 }}>{getErrorLine(personaId)}</p>
+                  </Response>
+                </ReadingSection>
+                <Button onClick={() => handleDraw(drawnCards)} style={{ marginTop: '1rem', display: 'block', margin: '1rem auto 0' }}>
                   Try again
                 </Button>
               </>

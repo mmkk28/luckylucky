@@ -126,7 +126,7 @@ export const ReadingLabel = styled.p`
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: var(--ll-accent, #7c3aed);
+  color: var(--ll-label, #7c3aed);
 `
 
 export const Response = styled.section`
