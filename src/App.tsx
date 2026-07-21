@@ -166,11 +166,11 @@ function App() {
     <>
       <PageBackground url={theme?.backgroundUrl} />
       <Wrapper style={cssVars}>
-        <Title>Lucky Lucky</Title>
-
         {backLabel && (
           <BackButton onClick={handleBack}>← {backLabel}</BackButton>
         )}
+
+        <Title>Lucky Lucky</Title>
 
         {persona && <PersonaHeader persona={persona} />}
 
