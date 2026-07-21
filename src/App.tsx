@@ -6,7 +6,9 @@ import type { Category, Question } from '../lib/categories/types.js'
 import { PersonaPicker } from './components/PersonaPicker/PersonaPicker'
 import { CategoryPicker } from './components/CategoryPicker/CategoryPicker'
 import { QuestionPicker } from './components/QuestionPicker/QuestionPicker'
+import { PersonaHeader } from './components/PersonaHeader/PersonaHeader'
 import {
+  PageBackground,
   Wrapper,
   Title,
   Subtitle,
@@ -39,6 +41,8 @@ function App() {
 
   const persona = personas.find((p) => p.id === personaId) ?? null
   const category = categories.find((c) => c.id === categoryId) ?? null
+
+  const theme = persona?.themeTokens
 
   function handleSelectCategory(id: string) {
     const cat = categories.find((c) => c.id === id)
@@ -89,73 +93,88 @@ function App() {
   const backLabel = question
     ? category?.label ?? 'Questions'
     : categoryId
-      ? persona?.name ?? 'Personas'
-      : null
+      ? persona?.name ?? 'Back'
+      : personaId
+        ? 'Choose reader'
+        : null
+
+  const cssVars = theme
+    ? ({
+        '--ll-primary': theme.palette[0],
+        '--ll-accent': theme.palette[1],
+        '--ll-light': theme.palette[2],
+      } as React.CSSProperties)
+    : {}
 
   return (
-    <Wrapper>
-      <Title>Lucky Lucky</Title>
+    <>
+      <PageBackground url={theme?.backgroundUrl} />
+      <Wrapper style={cssVars}>
+        <Title>Lucky Lucky</Title>
 
-      {backLabel && (
-        <BackButton onClick={handleBack}>← {backLabel}</BackButton>
-      )}
+        {backLabel && (
+          <BackButton onClick={handleBack}>← {backLabel}</BackButton>
+        )}
 
-      {!personaId && (
-        <>
-          <Subtitle>Choose your reader</Subtitle>
-          <PersonaPicker personas={personas} onSelect={setPersonaId} />
-        </>
-      )}
+        {persona && <PersonaHeader persona={persona} />}
 
-      {personaId && !categoryId && (
-        <>
-          <Subtitle>What's on your mind?</Subtitle>
-          <CategoryPicker categories={categories} onSelect={handleSelectCategory} />
-        </>
-      )}
+        {!personaId && (
+          <>
+            <Subtitle>Choose your reader</Subtitle>
+            <PersonaPicker personas={personas} onSelect={setPersonaId} />
+          </>
+        )}
 
-      {personaId && categoryId && !question && category && !category.surpriseMe && (
-        <>
-          <Subtitle>{category.label}</Subtitle>
-          <QuestionPicker
-            questions={category.questions ?? []}
-            onSelect={setQuestion}
-          />
-        </>
-      )}
+        {personaId && !categoryId && (
+          <>
+            <Subtitle>What's on your mind?</Subtitle>
+            <CategoryPicker categories={categories} onSelect={handleSelectCategory} />
+          </>
+        )}
 
-      {personaId && (question || (categoryId && category?.surpriseMe)) && (
-        <>
-          <Subtitle>{question?.text}</Subtitle>
-          <Form onSubmit={handleSubmit}>
-            <Label htmlFor="custom">Add more context (optional)</Label>
-            <Input
-              id="custom"
-              type="text"
-              value={customQuestion}
-              onChange={(e) => setCustomQuestion(e.target.value)}
-              placeholder="Any extra detail for the cards…"
-              disabled={status === 'loading'}
+        {personaId && categoryId && !question && category && !category.surpriseMe && (
+          <>
+            <Subtitle>{category.label}</Subtitle>
+            <QuestionPicker
+              questions={category.questions ?? []}
+              onSelect={setQuestion}
             />
-            <Button type="submit" disabled={status === 'loading'}>
-              {status === 'loading' ? 'Reading…' : 'Get your reading'}
-            </Button>
-          </Form>
+          </>
+        )}
 
-          {status === 'error' && (
-            <ErrorMessage>Something went wrong. Try again.</ErrorMessage>
-          )}
+        {personaId && (question || (categoryId && category?.surpriseMe)) && (
+          <>
+            <Subtitle>{question?.text}</Subtitle>
+            <Form onSubmit={handleSubmit}>
+              <Label htmlFor="custom">Add more context (optional)</Label>
+              <Input
+                id="custom"
+                type="text"
+                value={customQuestion}
+                onChange={(e) => setCustomQuestion(e.target.value)}
+                placeholder="Any extra detail for the cards…"
+                disabled={status === 'loading'}
+              />
+              <Button type="submit" disabled={status === 'loading'}>
+                {status === 'loading' ? 'Reading…' : 'Get your reading'}
+              </Button>
+            </Form>
 
-          {status === 'done' && response && (
-            <Response>
-              {response.split(/\n\n+/).map((para, i) => (
-                <p key={i}>{para}</p>
-              ))}
-            </Response>
-          )}
-        </>
-      )}
-    </Wrapper>
+            {status === 'error' && (
+              <ErrorMessage>Something went wrong. Try again.</ErrorMessage>
+            )}
+
+            {status === 'done' && response && (
+              <Response>
+                {response.split(/\n\n+/).map((para, i) => (
+                  <p key={i}>{para}</p>
+                ))}
+              </Response>
+            )}
+          </>
+        )}
+      </Wrapper>
+    </>
   )
 }
 

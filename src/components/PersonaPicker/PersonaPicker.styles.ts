@@ -21,10 +21,11 @@ export const Card = styled.button`
   border-radius: 12px;
   cursor: pointer;
   text-align: center;
-  transition: box-shadow 0.15s ease, transform 0.15s ease;
+  transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
 
   &:hover {
     background: #f5f0ff;
+    border-color: #7c3aed;
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
     transform: translateY(-2px);
   }

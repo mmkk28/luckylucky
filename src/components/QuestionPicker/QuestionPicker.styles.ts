@@ -14,12 +14,13 @@ export const Card = styled.button`
   cursor: pointer;
   text-align: left;
   font-size: 0.95rem;
-  color: #222;
+  color: var(--ll-primary, #222);
   line-height: 1.5;
-  transition: background 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+  transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
 
   &:hover {
-    background: #f5f0ff;
+    background: color-mix(in srgb, var(--ll-accent, #7c3aed) 12%, white);
+    border-color: var(--ll-accent, #7c3aed);
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
     transform: translateY(-2px);
   }
