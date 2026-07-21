@@ -36,14 +36,15 @@ export const BackButton = styled.button`
   padding: 0;
   margin-bottom: 1.25rem;
   font-size: 0.9rem;
-  color: var(--ll-accent, #555);
+  color: var(--ll-primary, #555);
+  opacity: 0.7;
   cursor: pointer;
   display: flex;
   align-items: center;
   gap: 0.25rem;
 
   &:hover {
-    color: var(--ll-primary, #111);
+    opacity: 1;
   }
 `
 
