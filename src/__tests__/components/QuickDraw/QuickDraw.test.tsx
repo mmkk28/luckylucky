@@ -20,7 +20,7 @@ describe('QuickDraw', () => {
     await userEvent.click(screen.getByRole('button', { name: /draw a card/i }))
     expect(screen.getByText('Get my reading')).toBeInTheDocument()
     expect(
-      screen.getByText(/upright|reversed/i)
+      screen.getByText(/^(The Fool|The Magician)( \(Reversed\))?$/)
     ).toBeInTheDocument()
   })
 

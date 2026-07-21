@@ -62,20 +62,6 @@ export const RevealImage = styled.img<{ reversed: boolean }>`
   transform: ${({ reversed }) => (reversed ? 'rotate(180deg)' : 'none')};
 `
 
-export const ShuffleButton = styled.button`
-  background: none;
-  border: none;
-  font-size: 0.85rem;
-  color: var(--ll-primary, #555);
-  opacity: 0.6;
-  cursor: pointer;
-  text-decoration: underline;
-
-  &:hover {
-    opacity: 1;
-  }
-`
-
 export const CardName = styled.p`
   font-size: 1rem;
   font-weight: 700;
@@ -83,17 +69,24 @@ export const CardName = styled.p`
   text-align: center;
 `
 
-export const Orientation = styled.p`
-  font-size: 0.8rem;
-  color: var(--ll-primary, #555);
-  opacity: 0.65;
-  text-align: center;
-  margin-top: -0.5rem;
-`
-
 export const Hint = styled.p`
   font-size: 0.88rem;
   color: var(--ll-primary, #555);
   opacity: 0.7;
   text-align: center;
+`
+
+export const ShuffleLink = styled.button`
+  background: none;
+  border: none;
+  padding: 0;
+  font-size: 0.85rem;
+  color: var(--ll-accent, #7c3aed);
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+
+  &:hover {
+    opacity: 0.75;
+  }
 `
