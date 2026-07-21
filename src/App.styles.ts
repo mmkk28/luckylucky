@@ -8,7 +8,29 @@ export const Wrapper = styled.main`
 `
 
 export const Title = styled.h1`
-  margin-bottom: 2rem;
+  margin-bottom: 0.5rem;
+`
+
+export const Subtitle = styled.p`
+  color: #555;
+  margin-bottom: 1.5rem;
+`
+
+export const BackButton = styled.button`
+  background: none;
+  border: none;
+  padding: 0;
+  margin-bottom: 1.5rem;
+  font-size: 0.9rem;
+  color: #555;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+
+  &:hover {
+    color: #111;
+  }
 `
 
 export const Form = styled.form`
