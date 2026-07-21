@@ -79,7 +79,7 @@ export const Button = styled.button`
   border: none;
   border-radius: 8px;
   background: var(--ll-primary, #111);
-  color: var(--ll-light, #fff);
+  color: #fff;
   transition: opacity 0.15s ease;
 
   &:hover:not(:disabled) {
@@ -95,6 +95,20 @@ export const Button = styled.button`
 export const ErrorMessage = styled.p`
   color: red;
   margin-top: 1rem;
+`
+
+export const FollowUpSection = styled.div`
+  margin-top: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+`
+
+export const FollowUpLabel = styled.p`
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--ll-primary, #111);
+  opacity: 0.75;
 `
 
 export const Response = styled.section`
