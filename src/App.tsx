@@ -36,6 +36,18 @@ const personas = personasData as Persona[]
 const categories = categoriesData as Category[]
 const deck = deckData as { id: string; name: string }[]
 
+const PERSONA_ERROR_LINES: Record<string, string> = {
+  mystic: 'The veil has clouded… the spirits are restless. Wait a moment, then try again.',
+  trickster: "Ha! Even I can't read the cards when the universe glitches. Try again?",
+  auntie: 'Aiyoo, something went wrong lah. Wait a moment and try again, okay?',
+  detective: "Connection lost. Signal's gone cold. Try again.",
+}
+
+function getErrorLine(personaId: string | null): string {
+  return (personaId && PERSONA_ERROR_LINES[personaId]) ??
+    'The energy was disrupted. Please try again.'
+}
+
 function getRandomQuestion(): Question {
   const pool = categories.flatMap((c) => c.questions ?? [])
   return pool[Math.floor(Math.random() * pool.length)]
@@ -252,7 +264,7 @@ function App() {
 
             {status === 'loading' && <Subtitle>The cards are speaking…</Subtitle>}
             {status === 'error' && (
-              <ErrorMessage>Something went wrong. Try again.</ErrorMessage>
+              <ErrorMessage>{getErrorLine(personaId)}</ErrorMessage>
             )}
             {status === 'done' && response && (
               <>
@@ -278,7 +290,7 @@ function App() {
                     {followUpStatus === 'loading' ? 'Reading…' : 'Show more'}
                   </Button>
                   {followUpStatus === 'error' && (
-                    <ErrorMessage>Something went wrong. Try again.</ErrorMessage>
+                    <ErrorMessage>{getErrorLine(personaId)}</ErrorMessage>
                   )}
                 </FollowUpSection>
               </>

@@ -93,8 +93,11 @@ export const Button = styled.button`
 `
 
 export const ErrorMessage = styled.p`
-  color: red;
+  color: var(--ll-primary, #444);
+  opacity: 0.8;
+  font-style: italic;
   margin-top: 1rem;
+  line-height: 1.5;
 `
 
 export const FollowUpSection = styled.div`
