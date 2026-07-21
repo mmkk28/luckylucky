@@ -25,6 +25,8 @@ import {
   Button,
   BackButton,
   ErrorMessage,
+  ReadingSection,
+  ReadingLabel,
   Response,
   FollowUpSection,
   FollowUpLabel,
@@ -273,11 +275,14 @@ function App() {
             )}
             {status === 'done' && response && (
               <>
-                <Response>
-                  {response.split(/\n\n+/).map((para, i) => (
-                    <p key={i}>{para}</p>
-                  ))}
-                </Response>
+                <ReadingSection>
+                  <ReadingLabel>Your reading</ReadingLabel>
+                  <Response>
+                    {response.split(/\n\n+/).map((para, i) => (
+                      <p key={i}>{para}</p>
+                    ))}
+                  </Response>
+                </ReadingSection>
 
                 <FollowUpSection as="form" onSubmit={handleFollowUp}>
                   <FollowUpLabel>Want to know more? Ask a follow-up.</FollowUpLabel>
