@@ -49,9 +49,18 @@ const ErrorMessage = styled.p`
 
 const Response = styled.section`
   margin-top: 2rem;
-  padding: 1rem;
+  padding: 1rem 1.25rem;
   border-left: 3px solid #555;
   background: #f9f9f9;
+  line-height: 1.7;
+
+  p {
+    margin: 0 0 1rem;
+  }
+
+  p:last-child {
+    margin-bottom: 0;
+  }
 `
 
 function App() {
@@ -105,7 +114,9 @@ function App() {
 
       {status === 'done' && response && (
         <Response>
-          <p>{response}</p>
+          {response.split(/\n\n+/).map((para, i) => (
+            <p key={i}>{para}</p>
+          ))}
         </Response>
       )}
     </Wrapper>
