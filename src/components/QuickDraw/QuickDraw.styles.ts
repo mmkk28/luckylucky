@@ -78,17 +78,17 @@ export const Hint = styled.p`
 
 export const ShuffleLink = styled.button`
   background: none;
-  border: none;
-  padding: 0;
-  font-size: 0.85rem;
+  border: 2px solid var(--ll-primary, #333);
+  border-radius: 8px;
+  padding: 0.5rem 1.25rem;
+  font-size: 0.95rem;
   font-weight: 600;
   color: var(--ll-primary, #333);
   cursor: pointer;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  text-decoration-color: var(--ll-accent, #7c3aed);
+  transition: background 0.15s ease, color 0.15s ease;
 
   &:hover {
-    opacity: 0.65;
+    background: var(--ll-primary, #333);
+    color: var(--ll-light, #fff);
   }
 `
