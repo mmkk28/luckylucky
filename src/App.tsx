@@ -264,7 +264,12 @@ function App() {
 
             {status === 'loading' && <Subtitle>The cards are speaking…</Subtitle>}
             {status === 'error' && (
-              <ErrorMessage>{getErrorLine(personaId)}</ErrorMessage>
+              <>
+                <ErrorMessage>{getErrorLine(personaId)}</ErrorMessage>
+                <Button onClick={() => handleDraw(drawnCards)} style={{ marginTop: '0.75rem' }}>
+                  Try again
+                </Button>
+              </>
             )}
             {status === 'done' && response && (
               <>
