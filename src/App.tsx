@@ -38,16 +38,8 @@ const personas = personasData as Persona[]
 const categories = categoriesData as Category[]
 const deck = deckData as { id: string; name: string }[]
 
-const PERSONA_ERROR_LINES: Record<string, string> = {
-  mystic: 'The veil has clouded… the spirits are restless. Wait a moment, then try again.',
-  trickster: "Ha! Even I can't read the cards when the universe glitches. Try again?",
-  auntie: 'Aiyoo, something went wrong lah. Wait a moment and try again, okay?',
-  detective: "Connection lost. Signal's gone cold. Try again.",
-}
-
-function getErrorLine(personaId: string | null): string {
-  return (personaId && PERSONA_ERROR_LINES[personaId]) ??
-    'The energy was disrupted. Please try again.'
+function getErrorLine(persona: Persona | null): string {
+  return persona?.errorLine ?? 'The energy was disrupted. Please try again.'
 }
 
 function getRandomQuestion(): Question {
@@ -174,19 +166,12 @@ function App() {
               ? 'Choose reader'
               : null
 
-  const LABEL_COLORS: Record<string, string> = {
-    mystic: '#4A1E2B',
-    trickster: '#0B3D2E',
-    auntie: '#B5442E',
-    detective: '#8B1E1E',
-  }
-
   const cssVars = theme
     ? ({
         '--ll-primary': theme.palette[0],
         '--ll-accent': theme.palette[1],
         '--ll-light': theme.palette[2],
-        '--ll-label': persona ? (LABEL_COLORS[persona.id] ?? theme.palette[0]) : theme.palette[0],
+        '--ll-label': persona?.labelColor ?? theme.palette[0],
       } as React.CSSProperties)
     : {}
 
@@ -278,7 +263,7 @@ function App() {
                 <ReadingSection>
                   <ReadingLabel>Your reading</ReadingLabel>
                   <Response>
-                    <p style={{ fontStyle: 'italic', opacity: 0.85 }}>{getErrorLine(personaId)}</p>
+                    <p style={{ fontStyle: 'italic', opacity: 0.85 }}>{getErrorLine(persona)}</p>
                   </Response>
                 </ReadingSection>
                 <Button onClick={() => handleDraw(drawnCards)} style={{ marginTop: '1rem', display: 'block', margin: '1rem auto 0' }}>
@@ -313,7 +298,7 @@ function App() {
                     {followUpStatus === 'loading' ? 'Reading…' : 'Show more'}
                   </Button>
                   {followUpStatus === 'error' && (
-                    <ErrorMessage>{getErrorLine(personaId)}</ErrorMessage>
+                    <ErrorMessage>{getErrorLine(persona)}</ErrorMessage>
                   )}
                 </FollowUpSection>
               </>

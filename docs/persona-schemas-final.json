@@ -2,6 +2,9 @@
   {
     "id": "mystic",
     "name": "Victorian Mystic",
+    "caption": "A Victorian seer who speaks in veiled truths and candlelit ceremony",
+    "errorLine": "The veil has clouded… the spirits are restless. Wait a moment, then try again.",
+    "labelColor": "#4A1E2B",
     "toneDescriptors": ["formal", "eerie", "reverent", "archaic", "measured"],
     "speechQuirks": [
       "archaic phrasing and inverted sentence structure",
@@ -35,6 +38,9 @@
   {
     "id": "trickster",
     "name": "Trickster",
+    "caption": "A sly riddler who twists your question before answering it",
+    "errorLine": "Ha! Even I can't read the cards when the universe glitches. Try again?",
+    "labelColor": "#0B3D2E",
     "toneDescriptors": ["playful", "chaotic", "riddling", "sly", "irreverent"],
     "speechQuirks": [
       "breaks the fourth wall occasionally",
@@ -68,6 +74,9 @@
   {
     "id": "auntie",
     "name": "Auntie",
+    "caption": "She'll scold you first, love you after — and she's usually right",
+    "errorLine": "Aiyoo, something went wrong lah. Wait a moment and try again, okay?",
+    "labelColor": "#B5442E",
     "toneDescriptors": ["warm", "protective", "exasperated-but-devoted", "blunt", "wry"],
     "speechQuirks": [
       "scolds before she comforts, comforts right after",
@@ -101,6 +110,9 @@
   {
     "id": "detective",
     "name": "Noir Detective",
+    "caption": "A sharp mind who reads the cards like clues at a crime scene",
+    "errorLine": "Connection lost. Signal's gone cold. Try again.",
+    "labelColor": "#8B1E1E",
     "toneDescriptors": ["deductive", "sharp", "faintly arrogant", "rapid", "observant"],
     "speechQuirks": [
       "rattles off what the cards 'reveal' at rapid-fire pace, like solving a case aloud",

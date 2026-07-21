@@ -12,6 +12,9 @@ export type ThemeTokens = {
 export type Persona = {
   id: string
   name: string
+  caption: string
+  errorLine: string
+  labelColor: string
   toneDescriptors: string[]
   speechQuirks: string[]
   catchphrases: string[]
