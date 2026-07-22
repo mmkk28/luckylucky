@@ -3,10 +3,10 @@ import { Container, Orb, Prompt } from './BreatheBeat.styles'
 import type { OrbConfig } from './BreatheBeat.styles'
 
 const CONFIGS: Record<string, OrbConfig> = {
-  mystic:    { duration: 11000, easing: 'ease-in-out' },
-  auntie:    { duration: 9000,  easing: 'ease' },
-  trickster: { duration: 9000,  easing: 'ease-in-out', trickster: true },
-  detective: { duration: 8000,  easing: 'steps(6, end)' },
+  mystic:    { duration: 4000, easing: 'ease-in-out' },
+  auntie:    { duration: 4000, easing: 'ease' },
+  trickster: { duration: 4000, easing: 'ease-in-out', trickster: true },
+  detective: { duration: 4000, easing: 'steps(6, end)' },
 }
 
 interface Props {
