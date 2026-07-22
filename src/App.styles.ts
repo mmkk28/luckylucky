@@ -22,14 +22,16 @@ export const ContrastToggleLabel = styled.span`
   opacity: 0.8;
 `
 
-export const ContrastToggleTrack = styled.span<{ active: boolean }>`
+export const ContrastToggleTrack = styled.button<{ active: boolean }>`
+  border: none;
+  padding: 0;
   position: relative;
   display: inline-flex;
   align-items: center;
-  width: 46px;
+  width: 54px;
   height: 22px;
   border-radius: 999px;
-  background: ${({ active }) => (active ? '#22a84a' : '#d93636')};
+  background: ${({ active }) => (active ? '#2563eb' : '#9ca3af')};
   transition: background 0.2s ease;
   flex-shrink: 0;
   font-size: 0.6rem;
@@ -38,11 +40,17 @@ export const ContrastToggleTrack = styled.span<{ active: boolean }>`
   padding: ${({ active }) => (active ? '0 0 0 8px' : '0 8px 0 0')};
   justify-content: ${({ active }) => (active ? 'flex-start' : 'flex-end')};
 
+  &:focus-visible {
+    outline: 3px solid var(--ll-primary, #111);
+    outline-offset: 2px;
+  }
+
   &::after {
     content: '';
     position: absolute;
     top: 3px;
     left: ${({ active }) => (active ? 'calc(100% - 19px)' : '3px')};
+    box-shadow: 0 1px 3px rgba(0,0,0,0.3);
     width: 16px;
     height: 16px;
     border-radius: 50%;

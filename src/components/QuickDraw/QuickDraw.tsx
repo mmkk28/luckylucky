@@ -20,7 +20,14 @@ export function QuickDraw({ deck, onDraw }: Props) {
   return (
     <Stage>
       <Hint>Focus on your question. Tap the deck when ready.</Hint>
-      <DeckWrapper key={shuffleKey} onClick={handlePick} role="button" aria-label="Draw a card">
+      <DeckWrapper
+        key={shuffleKey}
+        onClick={handlePick}
+        onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && handlePick()}
+        role="button"
+        tabIndex={0}
+        aria-label="Draw a card"
+      >
         {[2, 1, 0].map((offset) => (
           <CardLayer key={offset} offset={offset} src={CARD_BACK_URL} alt="" />
         ))}

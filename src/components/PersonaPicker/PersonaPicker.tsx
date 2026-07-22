@@ -15,6 +15,7 @@ export function PersonaPicker({ personas, onSelect }: Props) {
           onClick={() => onSelect(persona.id)}
           accentColor={persona.themeTokens.palette[1]}
           primaryColor={persona.themeTokens.palette[0]}
+          aria-label={`${persona.name} — ${persona.caption}`}
         >
           <Avatar src={persona.themeTokens.avatarUrl} alt={persona.name} />
           <Name primaryColor={persona.themeTokens.palette[0]}>{persona.name}</Name>

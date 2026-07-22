@@ -266,6 +266,7 @@ function App() {
               </RevealWrapper>
             )}
 
+            <div aria-live="polite" aria-atomic="true">
             {status === 'loading' && <Subtitle>The cards are speaking…</Subtitle>}
             {status === 'error' && (
               <>
@@ -312,6 +313,7 @@ function App() {
                 </FollowUpSection>
               </>
             )}
+            </div>
           </>
         )}
       </Wrapper>

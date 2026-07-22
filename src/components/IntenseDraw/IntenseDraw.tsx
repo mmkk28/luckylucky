@@ -83,7 +83,9 @@ export function IntenseDraw({ deck, onDraw }: Props) {
           <DeckWrapper
             key={shuffleKey}
             onClick={handlePick}
+            onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && handlePick()}
             role="button"
+            tabIndex={0}
             aria-label={`Draw card ${revealed.length + 1} of 3`}
           >
             {[2, 1, 0].map((offset) => (
