@@ -255,7 +255,7 @@ function App() {
                 </ReadingSection>
                 <RetryButton onClick={() => handleDraw(drawnCards)}>
                   Try again
-                </Button>
+                </RetryButton>
               </>
             )}
             {status === 'done' && response && (
