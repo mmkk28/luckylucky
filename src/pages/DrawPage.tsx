@@ -7,6 +7,7 @@ import type { Persona } from '../../lib/personas/types.js'
 import type { Category } from '../../lib/categories/types.js'
 import type { DrawnCard } from '../../lib/cards/draw.js'
 import type { FollowUp } from '../../lib/ai/prompt.js'
+import { BreatheBeat } from '../components/BreatheBeat/BreatheBeat'
 import { QuickDraw } from '../components/QuickDraw/QuickDraw'
 import { IntenseDraw } from '../components/IntenseDraw/IntenseDraw'
 import { RevealWrapper, RevealImage, CardName } from '../components/QuickDraw/QuickDraw.styles'
@@ -43,6 +44,7 @@ function resolveQuestion(categoryId: string, questionIndex: number) {
 export function DrawPage() {
   const { personaId, categoryId, questionIndex, mode } = useParams()
 
+  const [breatheDone, setBreatheDone] = useState(false)
   const [drawnCards, setDrawnCards] = useState<DrawnCard[]>([])
   const [drawSession, setDrawSession] = useState(0)
   const [response, setResponse] = useState('')
@@ -57,6 +59,10 @@ export function DrawPage() {
 
   if (!persona || !question || (mode !== 'quick' && mode !== 'intense')) {
     return <Navigate to={`/${personaId}`} replace />
+  }
+
+  if (!breatheDone) {
+    return <BreatheBeat personaId={personaId!} onComplete={() => setBreatheDone(true)} />
   }
 
   function getErrorLine() {
