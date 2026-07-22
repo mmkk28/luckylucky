@@ -24,6 +24,8 @@ import {
   Button,
   BackButton,
   ErrorMessage,
+  ErrorLine,
+  RetryButton,
   ReadingSection,
   ReadingLabel,
   Response,
@@ -248,10 +250,10 @@ function App() {
                 <ReadingSection>
                   <ReadingLabel>Your reading</ReadingLabel>
                   <Response>
-                    <p style={{ fontStyle: 'italic', opacity: 0.85 }}>{getErrorLine(persona)}</p>
+                    <ErrorLine>{getErrorLine(persona)}</ErrorLine>
                   </Response>
                 </ReadingSection>
-                <Button onClick={() => handleDraw(drawnCards)} style={{ marginTop: '1rem', display: 'block', margin: '1rem auto 0' }}>
+                <RetryButton onClick={() => handleDraw(drawnCards)}>
                   Try again
                 </Button>
               </>

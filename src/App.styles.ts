@@ -114,6 +114,16 @@ export const FollowUpLabel = styled.p`
   opacity: 0.75;
 `
 
+export const ErrorLine = styled.p`
+  font-style: italic;
+  opacity: 0.85;
+`
+
+export const RetryButton = styled(Button)`
+  display: block;
+  margin: 1rem auto 0;
+`
+
 export const ReadingSection = styled.div`
   margin-top: 1.5rem;
   display: flex;
