@@ -64,31 +64,19 @@ export const PageBackground = styled.div<{ url?: string }>`
   inset: 0;
   z-index: -1;
   background: ${({ url }) =>
-    url ? `url(${url}) center / cover no-repeat` : '#f8f5f0'};
+    url ? `#f8f5f0 url(${url}) center / cover no-repeat` : '#f8f5f0'};
   transition: background 0.4s ease;
 `
 
-type ThemeVars = {
-  '--ll-primary'?: string
-  '--ll-accent'?: string
-  '--ll-light'?: string
-  '--ll-label'?: string
-}
-
-export const Wrapper = styled.main<{ vars?: ThemeVars }>`
+export const Wrapper = styled.main`
   max-width: 600px;
   margin: 4rem auto;
   padding: 1.5rem;
   font-family: sans-serif;
-  background: rgba(255, 255, 255, 0.82);
+  background: rgba(255, 255, 255, 0.88);
   border-radius: 16px;
   backdrop-filter: blur(6px);
-  ${({ vars }) =>
-    vars
-      ? Object.entries(vars)
-          .map(([k, v]) => `${k}: ${v};`)
-          .join('\n')
-      : ''}
+  box-shadow: 0 8px 40px rgba(0, 0, 0, 0.14);
 `
 
 export const Title = styled.h1`
