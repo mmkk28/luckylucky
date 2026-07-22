@@ -5,8 +5,8 @@ import { QuestionPicker } from '../../../../src/components/QuestionPicker/Questi
 import type { Question } from '../../../../lib/categories/types.js'
 
 const mockQuestions: Question[] = [
-  { id: 'q-1', text: 'Am I opening myself to love right now?' },
-  { id: 'q-2', text: "What's holding me back in my relationships?" },
+  { text: 'Am I opening myself to love right now?' },
+  { text: "What's holding me back in my relationships?" },
 ]
 
 describe('QuestionPicker', () => {
@@ -20,6 +20,6 @@ describe('QuestionPicker', () => {
     const onSelect = vi.fn()
     render(<QuestionPicker questions={mockQuestions} onSelect={onSelect} />)
     await userEvent.click(screen.getByText('Am I opening myself to love right now?'))
-    expect(onSelect).toHaveBeenCalledWith(mockQuestions[0])
+    expect(onSelect).toHaveBeenCalledWith(mockQuestions[0], 0)
   })
 })

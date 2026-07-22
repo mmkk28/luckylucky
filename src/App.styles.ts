@@ -68,7 +68,14 @@ export const PageBackground = styled.div<{ url?: string }>`
   transition: background 0.4s ease;
 `
 
-export const Wrapper = styled.main`
+type ThemeVars = {
+  '--ll-primary'?: string
+  '--ll-accent'?: string
+  '--ll-light'?: string
+  '--ll-label'?: string
+}
+
+export const Wrapper = styled.main<{ vars?: ThemeVars }>`
   max-width: 600px;
   margin: 4rem auto;
   padding: 1.5rem;
@@ -76,6 +83,12 @@ export const Wrapper = styled.main`
   background: rgba(255, 255, 255, 0.82);
   border-radius: 16px;
   backdrop-filter: blur(6px);
+  ${({ vars }) =>
+    vars
+      ? Object.entries(vars)
+          .map(([k, v]) => `${k}: ${v};`)
+          .join('\n')
+      : ''}
 `
 
 export const Title = styled.h1`

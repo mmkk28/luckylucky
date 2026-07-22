@@ -3,14 +3,14 @@ import { List, Card } from './QuestionPicker.styles'
 
 type Props = {
   questions: Question[]
-  onSelect: (question: Question) => void
+  onSelect: (question: Question, index: number) => void
 }
 
 export function QuestionPicker({ questions, onSelect }: Props) {
   return (
     <List>
-      {questions.map((question) => (
-        <Card key={question.id} onClick={() => onSelect(question)}>
+      {questions.map((question, index) => (
+        <Card key={index} onClick={() => onSelect(question, index)}>
           {question.text}
         </Card>
       ))}

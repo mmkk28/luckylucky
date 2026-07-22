@@ -1,0 +1,61 @@
+import { Outlet, useParams } from 'react-router-dom'
+import personasData from '../../../docs/persona-schemas-final.json'
+import type { Persona } from '../../../lib/personas/types.js'
+import { PersonaHeader } from '../PersonaHeader/PersonaHeader'
+import { useHighContrast } from '../../hooks/useHighContrast'
+import {
+  PageBackground,
+  TopBar,
+  ContrastToggleWrapper,
+  ContrastToggleLabel,
+  ContrastToggleTrack,
+  Wrapper,
+  Title,
+} from '../../App.styles'
+
+const personas = personasData as Persona[]
+
+export function Layout() {
+  const { personaId } = useParams()
+  const { highContrast, toggle } = useHighContrast()
+
+  const persona = personas.find((p) => p.id === personaId) ?? null
+  const theme = persona?.themeTokens
+  const activePalette = theme ? (highContrast ? theme.paletteHighContrast : theme.palette) : null
+
+  const themeVars = activePalette
+    ? {
+        '--ll-primary': activePalette[0],
+        '--ll-accent': highContrast ? activePalette[0] : activePalette[1],
+        '--ll-light': activePalette[2],
+        '--ll-label': highContrast ? activePalette[0] : (persona?.labelColor ?? activePalette[0]),
+      }
+    : undefined
+
+  return (
+    <>
+      <PageBackground url={theme?.backgroundUrl} />
+      <Wrapper vars={themeVars}>
+        <TopBar>
+          <ContrastToggleWrapper>
+            <ContrastToggleLabel>High contrast</ContrastToggleLabel>
+            <ContrastToggleTrack
+              active={highContrast}
+              role="switch"
+              aria-checked={highContrast}
+              onClick={toggle}
+            >
+              {highContrast ? 'ON' : 'OFF'}
+            </ContrastToggleTrack>
+          </ContrastToggleWrapper>
+        </TopBar>
+
+        <Title>Lucky Lucky</Title>
+
+        {persona && <PersonaHeader persona={persona} />}
+
+        <Outlet />
+      </Wrapper>
+    </>
+  )
+}
