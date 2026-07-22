@@ -14,7 +14,6 @@ import { ModePicker, type ReadingMode } from './components/ModePicker/ModePicker
 import { QuickDraw } from './components/QuickDraw/QuickDraw'
 import { IntenseDraw } from './components/IntenseDraw/IntenseDraw'
 import { RevealWrapper, RevealImage, CardName } from './components/QuickDraw/QuickDraw.styles'
-import { SlotsRow, Slot, SlotLabel, SlotCard, SlotCardName } from './components/IntenseDraw/IntenseDraw.styles'
 import { cardImageUrl } from '../lib/cards/deck.js'
 import {
   PageBackground,
@@ -222,13 +221,13 @@ function App() {
           <QuickDraw deck={deck} onDraw={handleDraw} />
         )}
 
-        {personaId && question && mode === 'intense' && !drawnCards.length && (
-          <IntenseDraw deck={deck} onDraw={handleDraw} />
+        {personaId && question && mode === 'intense' && (
+          <IntenseDraw key={drawnCards.length === 0 ? 'reset' : 'active'} deck={deck} onDraw={handleDraw} />
         )}
 
         {personaId && drawnCards.length > 0 && (
           <>
-            {drawnCards.length === 1 ? (
+            {drawnCards.length === 1 && (
               <RevealWrapper>
                 <RevealImage
                   src={cardImageUrl(drawnCards[0].id)}
@@ -239,22 +238,6 @@ function App() {
                   {drawnCards[0].name}{drawnCards[0].isReversed ? ' (Reversed)' : ''}
                 </CardName>
               </RevealWrapper>
-            ) : (
-              <SlotsRow>
-                {(['Past', 'Present', 'Future'] as const).map((label, i) => (
-                  <Slot key={label}>
-                    <SlotLabel>{label}</SlotLabel>
-                    <SlotCard
-                      src={cardImageUrl(drawnCards[i].id)}
-                      alt={drawnCards[i].name}
-                      reversed={drawnCards[i].isReversed}
-                    />
-                    <SlotCardName>
-                      {drawnCards[i].name}{drawnCards[i].isReversed ? ' (R)' : ''}
-                    </SlotCardName>
-                  </Slot>
-                ))}
-              </SlotsRow>
             )}
 
             {status === 'loading' && <Subtitle>The cards are speaking…</Subtitle>}
