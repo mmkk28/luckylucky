@@ -17,6 +17,10 @@ import { RevealWrapper, RevealImage, CardName } from './components/QuickDraw/Qui
 import { cardImageUrl } from '../lib/cards/deck.js'
 import {
   PageBackground,
+  TopBar,
+  ContrastToggleWrapper,
+  ContrastToggleLabel,
+  ContrastToggleTrack,
   Wrapper,
   Title,
   Subtitle,
@@ -53,6 +57,7 @@ function App() {
   const [categoryId, setCategoryId] = useState<string | null>(null)
   const [question, setQuestion] = useState<Question | null>(null)
   const [mode, setMode] = useState<ReadingMode | null>(null)
+  const [highContrast, setHighContrast] = useState(false)
   const [drawnCards, setDrawnCards] = useState<DrawnCard[]>([])
   const [drawSession, setDrawSession] = useState(0)
   const [response, setResponse] = useState('')
@@ -169,12 +174,16 @@ function App() {
               ? 'Choose reader'
               : null
 
-  const cssVars = theme
+  const activePalette = theme
+    ? (highContrast ? theme.paletteHighContrast : theme.palette)
+    : null
+
+  const cssVars = activePalette
     ? ({
-        '--ll-primary': theme.palette[0],
-        '--ll-accent': theme.palette[1],
-        '--ll-light': theme.palette[2],
-        '--ll-label': persona?.labelColor ?? theme.palette[0],
+        '--ll-primary': activePalette[0],
+        '--ll-accent': highContrast ? activePalette[0] : activePalette[1],
+        '--ll-light': activePalette[2],
+        '--ll-label': activePalette[0],
       } as React.CSSProperties)
     : {}
 
@@ -182,9 +191,22 @@ function App() {
     <>
       <PageBackground url={theme?.backgroundUrl} />
       <Wrapper style={cssVars}>
-        {backLabel && (
-          <BackButton onClick={handleBack}>← {backLabel}</BackButton>
-        )}
+        <TopBar>
+          {backLabel && (
+            <BackButton onClick={handleBack}>← {backLabel}</BackButton>
+          )}
+          <ContrastToggleWrapper>
+            <ContrastToggleLabel>High contrast</ContrastToggleLabel>
+            <ContrastToggleTrack
+              active={highContrast}
+              role="switch"
+              aria-checked={highContrast}
+              onClick={() => setHighContrast((v) => !v)}
+            >
+              {highContrast ? 'ON' : 'OFF'}
+            </ContrastToggleTrack>
+          </ContrastToggleWrapper>
+        </TopBar>
 
         <Title>Lucky Lucky</Title>
 
@@ -244,6 +266,7 @@ function App() {
               </RevealWrapper>
             )}
 
+            <div aria-live="polite" aria-atomic="true">
             {status === 'loading' && <Subtitle>The cards are speaking…</Subtitle>}
             {status === 'error' && (
               <>
@@ -290,6 +313,7 @@ function App() {
                 </FollowUpSection>
               </>
             )}
+            </div>
           </>
         )}
       </Wrapper>

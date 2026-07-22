@@ -1,5 +1,64 @@
 import styled from '@emotion/styled'
 
+export const TopBar = styled.div`
+  display: flex;
+  align-items: center;
+  margin-bottom: 0.5rem;
+`
+
+export const ContrastToggleWrapper = styled.label`
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+  user-select: none;
+`
+
+export const ContrastToggleLabel = styled.span`
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--ll-primary, #555);
+  opacity: 0.8;
+`
+
+export const ContrastToggleTrack = styled.button<{ active: boolean }>`
+  border: none;
+  padding: 0;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: 54px;
+  height: 22px;
+  border-radius: 999px;
+  background: ${({ active }) => (active ? '#2563eb' : '#9ca3af')};
+  transition: background 0.2s ease;
+  flex-shrink: 0;
+  font-size: 0.6rem;
+  font-weight: 700;
+  color: #fff;
+  padding: ${({ active }) => (active ? '0 0 0 8px' : '0 8px 0 0')};
+  justify-content: ${({ active }) => (active ? 'flex-start' : 'flex-end')};
+
+  &:focus-visible {
+    outline: 3px solid var(--ll-primary, #111);
+    outline-offset: 2px;
+  }
+
+  &::after {
+    content: '';
+    position: absolute;
+    top: 3px;
+    left: ${({ active }) => (active ? 'calc(100% - 19px)' : '3px')};
+    box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #fff;
+    transition: left 0.2s ease;
+  }
+`
+
 export const PageBackground = styled.div<{ url?: string }>`
   position: fixed;
   inset: 0;
@@ -66,7 +125,8 @@ export const Input = styled.input`
   border-radius: 8px;
 
   &:focus {
-    outline: 2px solid var(--ll-accent, #7c3aed);
+    outline: 3px solid var(--ll-accent, #7c3aed);
+    outline-offset: 1px;
     border-color: transparent;
   }
 `

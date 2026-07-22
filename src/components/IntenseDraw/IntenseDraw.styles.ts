@@ -34,6 +34,13 @@ export const DeckWrapper = styled.div`
   width: 90px;
   height: 168px;
   cursor: pointer;
+  border-radius: 6px;
+  outline: none;
+
+  &:focus-visible {
+    outline: 3px solid var(--ll-accent, #7c3aed);
+    outline-offset: 4px;
+  }
 
   @media (prefers-reduced-motion: no-preference) {
     animation: ${shuffle} 2.4s ease-in-out infinite;
