@@ -24,21 +24,27 @@ export const ContrastToggleLabel = styled.span`
 
 export const ContrastToggleTrack = styled.span<{ active: boolean }>`
   position: relative;
-  display: inline-block;
-  width: 36px;
-  height: 20px;
+  display: inline-flex;
+  align-items: center;
+  width: 56px;
+  height: 24px;
   border-radius: 999px;
-  background: ${({ active }) => (active ? 'var(--ll-primary, #111)' : '#ccc')};
+  background: ${({ active }) => (active ? '#22a84a' : '#d93636')};
   transition: background 0.2s ease;
   flex-shrink: 0;
+  font-size: 0.6rem;
+  font-weight: 700;
+  color: #fff;
+  padding: ${({ active }) => (active ? '0 0 0 8px' : '0 8px 0 0')};
+  justify-content: ${({ active }) => (active ? 'flex-start' : 'flex-end')};
 
   &::after {
     content: '';
     position: absolute;
     top: 3px;
-    left: ${({ active }) => (active ? '19px' : '3px')};
-    width: 14px;
-    height: 14px;
+    left: ${({ active }) => (active ? 'calc(100% - 21px)' : '3px')};
+    width: 18px;
+    height: 18px;
     border-radius: 50%;
     background: #fff;
     transition: left 0.2s ease;

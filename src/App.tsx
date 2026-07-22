@@ -202,7 +202,9 @@ function App() {
               role="switch"
               aria-checked={highContrast}
               onClick={() => setHighContrast((v) => !v)}
-            />
+            >
+              {highContrast ? 'ON' : 'OFF'}
+            </ContrastToggleTrack>
           </ContrastToggleWrapper>
         </TopBar>
 
