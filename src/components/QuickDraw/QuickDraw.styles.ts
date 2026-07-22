@@ -83,6 +83,27 @@ export const Hint = styled.p`
   text-align: center;
 `
 
+export const PickButton = styled.button`
+  padding: 0.6rem 1.5rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  border-radius: 8px;
+  background: var(--ll-primary, #111);
+  color: #fff;
+  transition: opacity 0.15s ease;
+
+  &:hover {
+    opacity: 0.85;
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--ll-accent, #7c3aed);
+    outline-offset: 2px;
+  }
+`
+
 export const ShuffleLink = styled.button`
   background: none;
   border: 2px solid var(--ll-primary, #333);
