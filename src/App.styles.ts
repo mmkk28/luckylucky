@@ -26,8 +26,8 @@ export const ContrastToggleTrack = styled.span<{ active: boolean }>`
   position: relative;
   display: inline-flex;
   align-items: center;
-  width: 56px;
-  height: 24px;
+  width: 46px;
+  height: 22px;
   border-radius: 999px;
   background: ${({ active }) => (active ? '#22a84a' : '#d93636')};
   transition: background 0.2s ease;
@@ -42,9 +42,9 @@ export const ContrastToggleTrack = styled.span<{ active: boolean }>`
     content: '';
     position: absolute;
     top: 3px;
-    left: ${({ active }) => (active ? 'calc(100% - 21px)' : '3px')};
-    width: 18px;
-    height: 18px;
+    left: ${({ active }) => (active ? 'calc(100% - 19px)' : '3px')};
+    width: 16px;
+    height: 16px;
     border-radius: 50%;
     background: #fff;
     transition: left 0.2s ease;
@@ -117,7 +117,8 @@ export const Input = styled.input`
   border-radius: 8px;
 
   &:focus {
-    outline: 2px solid var(--ll-accent, #7c3aed);
+    outline: 3px solid var(--ll-accent, #7c3aed);
+    outline-offset: 1px;
     border-color: transparent;
   }
 `

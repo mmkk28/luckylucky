@@ -181,9 +181,9 @@ function App() {
   const cssVars = activePalette
     ? ({
         '--ll-primary': activePalette[0],
-        '--ll-accent': activePalette[1],
+        '--ll-accent': highContrast ? activePalette[0] : activePalette[1],
         '--ll-light': activePalette[2],
-        '--ll-label': highContrast ? activePalette[0] : (persona?.labelColor ?? activePalette[0]),
+        '--ll-label': activePalette[0],
       } as React.CSSProperties)
     : {}
 
