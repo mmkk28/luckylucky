@@ -93,8 +93,11 @@ export const Button = styled.button`
 `
 
 export const ErrorMessage = styled.p`
-  color: red;
+  color: var(--ll-primary, #444);
+  opacity: 0.8;
+  font-style: italic;
   margin-top: 1rem;
+  line-height: 1.5;
 `
 
 export const FollowUpSection = styled.div`
@@ -111,17 +114,43 @@ export const FollowUpLabel = styled.p`
   opacity: 0.75;
 `
 
+export const ErrorLine = styled.p`
+  font-style: italic;
+  opacity: 0.85;
+`
+
+export const RetryButton = styled(Button)`
+  display: block;
+  margin: 1rem auto 0;
+`
+
+export const ReadingSection = styled.div`
+  margin-top: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+`
+
+export const ReadingLabel = styled.p`
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ll-label, #7c3aed);
+`
+
 export const Response = styled.section`
-  margin-top: 2rem;
-  padding: 1rem 1.25rem;
-  border-left: 3px solid var(--ll-accent, #555);
-  background: color-mix(in srgb, var(--ll-light, #f9f9f9) 60%, white);
-  border-radius: 0 8px 8px 0;
-  line-height: 1.7;
+  padding: 1.25rem;
+  background: color-mix(in srgb, var(--ll-primary, #111) 5%, white);
+  border: 1.5px solid color-mix(in srgb, var(--ll-accent, #7c3aed) 35%, transparent);
+  border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.07);
+  line-height: 1.75;
 
   p {
     margin: 0 0 1rem;
     color: var(--ll-primary, #222);
+    font-size: 0.97rem;
   }
 
   p:last-child {

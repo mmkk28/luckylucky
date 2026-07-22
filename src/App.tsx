@@ -12,6 +12,7 @@ import { QuestionPicker } from './components/QuestionPicker/QuestionPicker'
 import { PersonaHeader } from './components/PersonaHeader/PersonaHeader'
 import { ModePicker, type ReadingMode } from './components/ModePicker/ModePicker'
 import { QuickDraw } from './components/QuickDraw/QuickDraw'
+import { IntenseDraw } from './components/IntenseDraw/IntenseDraw'
 import { RevealWrapper, RevealImage, CardName } from './components/QuickDraw/QuickDraw.styles'
 import { cardImageUrl } from '../lib/cards/deck.js'
 import {
@@ -23,6 +24,10 @@ import {
   Button,
   BackButton,
   ErrorMessage,
+  ErrorLine,
+  RetryButton,
+  ReadingSection,
+  ReadingLabel,
   Response,
   FollowUpSection,
   FollowUpLabel,
@@ -33,6 +38,10 @@ type Status = 'idle' | 'loading' | 'done' | 'error'
 const personas = personasData as Persona[]
 const categories = categoriesData as Category[]
 const deck = deckData as { id: string; name: string }[]
+
+function getErrorLine(persona: Persona | null): string {
+  return persona?.errorLine ?? 'The energy was disrupted. Please try again.'
+}
 
 function getRandomQuestion(): Question {
   const pool = categories.flatMap((c) => c.questions ?? [])
@@ -45,6 +54,7 @@ function App() {
   const [question, setQuestion] = useState<Question | null>(null)
   const [mode, setMode] = useState<ReadingMode | null>(null)
   const [drawnCards, setDrawnCards] = useState<DrawnCard[]>([])
+  const [drawSession, setDrawSession] = useState(0)
   const [response, setResponse] = useState('')
   const [status, setStatus] = useState<Status>('idle')
   const [followUpHistory, setFollowUpHistory] = useState<FollowUp[]>([])
@@ -68,6 +78,7 @@ function App() {
   function handleBack() {
     if (drawnCards.length) {
       setDrawnCards([])
+      setDrawSession((n) => n + 1)
       setResponse('')
       setStatus('idle')
       setFollowUpHistory([])
@@ -163,6 +174,7 @@ function App() {
         '--ll-primary': theme.palette[0],
         '--ll-accent': theme.palette[1],
         '--ll-light': theme.palette[2],
+        '--ll-label': persona?.labelColor ?? theme.palette[0],
       } as React.CSSProperties)
     : {}
 
@@ -213,30 +225,49 @@ function App() {
           <QuickDraw deck={deck} onDraw={handleDraw} />
         )}
 
+        {personaId && question && mode === 'intense' && (
+          <IntenseDraw key={drawSession} deck={deck} onDraw={handleDraw} />
+        )}
+
         {personaId && drawnCards.length > 0 && (
           <>
-            <RevealWrapper>
-              <RevealImage
-                src={cardImageUrl(drawnCards[0].id)}
-                alt={drawnCards[0].name}
-                reversed={drawnCards[0].isReversed}
-              />
-              <CardName>
-                {drawnCards[0].name}{drawnCards[0].isReversed ? ' (Reversed)' : ''}
-              </CardName>
-            </RevealWrapper>
+            {drawnCards.length === 1 && (
+              <RevealWrapper>
+                <RevealImage
+                  src={cardImageUrl(drawnCards[0].id)}
+                  alt={drawnCards[0].name}
+                  reversed={drawnCards[0].isReversed}
+                />
+                <CardName>
+                  {drawnCards[0].name}{drawnCards[0].isReversed ? ' (Reversed)' : ''}
+                </CardName>
+              </RevealWrapper>
+            )}
 
             {status === 'loading' && <Subtitle>The cards are speaking…</Subtitle>}
             {status === 'error' && (
-              <ErrorMessage>Something went wrong. Try again.</ErrorMessage>
+              <>
+                <ReadingSection>
+                  <ReadingLabel>Your reading</ReadingLabel>
+                  <Response>
+                    <ErrorLine>{getErrorLine(persona)}</ErrorLine>
+                  </Response>
+                </ReadingSection>
+                <RetryButton onClick={() => handleDraw(drawnCards)}>
+                  Try again
+                </Button>
+              </>
             )}
             {status === 'done' && response && (
               <>
-                <Response>
-                  {response.split(/\n\n+/).map((para, i) => (
-                    <p key={i}>{para}</p>
-                  ))}
-                </Response>
+                <ReadingSection>
+                  <ReadingLabel>Your reading</ReadingLabel>
+                  <Response>
+                    {response.split(/\n\n+/).map((para, i) => (
+                      <p key={i}>{para}</p>
+                    ))}
+                  </Response>
+                </ReadingSection>
 
                 <FollowUpSection as="form" onSubmit={handleFollowUp}>
                   <FollowUpLabel>Want to know more? Ask a follow-up.</FollowUpLabel>
@@ -254,7 +285,7 @@ function App() {
                     {followUpStatus === 'loading' ? 'Reading…' : 'Show more'}
                   </Button>
                   {followUpStatus === 'error' && (
-                    <ErrorMessage>Something went wrong. Try again.</ErrorMessage>
+                    <ErrorMessage>{getErrorLine(persona)}</ErrorMessage>
                   )}
                 </FollowUpSection>
               </>

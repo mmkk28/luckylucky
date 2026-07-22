@@ -8,11 +8,12 @@ export const Container = styled.div`
 `
 
 export const Avatar = styled.img`
-  width: 40px;
-  height: 40px;
+  width: 64px;
+  height: 64px;
   border-radius: 50%;
   object-fit: cover;
-  border: 2px solid var(--ll-accent, #7c3aed);
+  border: 3px solid var(--ll-accent, #7c3aed);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
   filter: brightness(1.15);
 `
 
