@@ -17,6 +17,8 @@ import { RevealWrapper, RevealImage, CardName } from './components/QuickDraw/Qui
 import { cardImageUrl } from '../lib/cards/deck.js'
 import {
   PageBackground,
+  TopBar,
+  ContrastToggle,
   Wrapper,
   Title,
   Subtitle,
@@ -53,6 +55,7 @@ function App() {
   const [categoryId, setCategoryId] = useState<string | null>(null)
   const [question, setQuestion] = useState<Question | null>(null)
   const [mode, setMode] = useState<ReadingMode | null>(null)
+  const [highContrast, setHighContrast] = useState(false)
   const [drawnCards, setDrawnCards] = useState<DrawnCard[]>([])
   const [drawSession, setDrawSession] = useState(0)
   const [response, setResponse] = useState('')
@@ -169,12 +172,16 @@ function App() {
               ? 'Choose reader'
               : null
 
-  const cssVars = theme
+  const activePalette = theme
+    ? (highContrast ? theme.paletteHighContrast : theme.palette)
+    : null
+
+  const cssVars = activePalette
     ? ({
-        '--ll-primary': theme.palette[0],
-        '--ll-accent': theme.palette[1],
-        '--ll-light': theme.palette[2],
-        '--ll-label': persona?.labelColor ?? theme.palette[0],
+        '--ll-primary': activePalette[0],
+        '--ll-accent': activePalette[1],
+        '--ll-light': activePalette[2],
+        '--ll-label': highContrast ? activePalette[0] : (persona?.labelColor ?? activePalette[0]),
       } as React.CSSProperties)
     : {}
 
@@ -182,9 +189,20 @@ function App() {
     <>
       <PageBackground url={theme?.backgroundUrl} />
       <Wrapper style={cssVars}>
-        {backLabel && (
-          <BackButton onClick={handleBack}>← {backLabel}</BackButton>
-        )}
+        <TopBar>
+          {backLabel && (
+            <BackButton onClick={handleBack}>← {backLabel}</BackButton>
+          )}
+          {personaId && (
+            <ContrastToggle
+              active={highContrast}
+              onClick={() => setHighContrast((v) => !v)}
+              aria-pressed={highContrast}
+            >
+              {highContrast ? 'High contrast: on' : 'High contrast'}
+            </ContrastToggle>
+          )}
+        </TopBar>
 
         <Title>Lucky Lucky</Title>
 

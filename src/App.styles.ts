@@ -1,5 +1,29 @@
 import styled from '@emotion/styled'
 
+export const TopBar = styled.div`
+  display: flex;
+  align-items: center;
+  margin-bottom: 0.5rem;
+`
+
+export const ContrastToggle = styled.button<{ active: boolean }>`
+  margin-left: auto;
+  background: ${({ active }) => (active ? 'var(--ll-primary, #111)' : 'none')};
+  color: ${({ active }) => (active ? '#fff' : 'var(--ll-primary, #555)')};
+  border: 1.5px solid var(--ll-primary, #555);
+  border-radius: 6px;
+  padding: 0.3rem 0.75rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  opacity: 0.8;
+  transition: background 0.15s ease, color 0.15s ease, opacity 0.15s ease;
+
+  &:hover {
+    opacity: 1;
+  }
+`
+
 export const PageBackground = styled.div<{ url?: string }>`
   position: fixed;
   inset: 0;
