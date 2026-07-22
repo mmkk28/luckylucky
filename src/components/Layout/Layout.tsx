@@ -1,4 +1,5 @@
 import { Outlet, useParams } from 'react-router-dom'
+import { Global, css } from '@emotion/react'
 import personasData from '../../../docs/persona-schemas-final.json'
 import type { Persona } from '../../../lib/personas/types.js'
 import { PersonaHeader } from '../PersonaHeader/PersonaHeader'
@@ -23,19 +24,22 @@ export function Layout() {
   const theme = persona?.themeTokens
   const activePalette = theme ? (highContrast ? theme.paletteHighContrast : theme.palette) : null
 
-  const themeVars = activePalette
-    ? {
-        '--ll-primary': activePalette[0],
-        '--ll-accent': highContrast ? activePalette[0] : activePalette[1],
-        '--ll-light': activePalette[2],
-        '--ll-label': highContrast ? activePalette[0] : (persona?.labelColor ?? activePalette[0]),
-      }
-    : undefined
+  const themeCSS = activePalette
+    ? css`
+        :root {
+          --ll-primary: ${activePalette[0]};
+          --ll-accent: ${highContrast ? activePalette[0] : activePalette[1]};
+          --ll-light: ${activePalette[2]};
+          --ll-label: ${highContrast ? activePalette[0] : (persona?.labelColor ?? activePalette[0])};
+        }
+      `
+    : css`:root {}`
 
   return (
     <>
+      <Global styles={themeCSS} />
       <PageBackground url={theme?.backgroundUrl} />
-      <Wrapper vars={themeVars}>
+      <Wrapper>
         <TopBar>
           <ContrastToggleWrapper>
             <ContrastToggleLabel>High contrast</ContrastToggleLabel>
