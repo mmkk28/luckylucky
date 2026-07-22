@@ -73,6 +73,10 @@ export const SlotLabel = styled.span`
   opacity: 0.6;
 `
 
+export const SlotCardFlip = styled.div`
+  animation: ${flipIn} 0.4s ease-out;
+`
+
 export const SlotCard = styled.img<{ reversed: boolean }>`
   width: 90px;
   height: 168px;
@@ -81,7 +85,7 @@ export const SlotCard = styled.img<{ reversed: boolean }>`
   border: 2px solid white;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
   transform: ${({ reversed }) => (reversed ? 'rotate(180deg)' : 'none')};
-  animation: ${flipIn} 0.4s ease-out;
+  display: block;
 `
 
 export const SlotEmpty = styled.div`

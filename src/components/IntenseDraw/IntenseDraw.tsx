@@ -10,6 +10,7 @@ import {
   SlotsRow,
   Slot,
   SlotLabel,
+  SlotCardFlip,
   SlotCard,
   SlotEmpty,
   SlotCardName,
@@ -54,11 +55,13 @@ export function IntenseDraw({ deck, onDraw }: Props) {
             <SlotLabel>{label}</SlotLabel>
             {revealed[i] ? (
               <>
-                <SlotCard
-                  src={cardImageUrl(revealed[i].id)}
-                  alt={revealed[i].name}
-                  reversed={revealed[i].isReversed}
-                />
+                <SlotCardFlip>
+                  <SlotCard
+                    src={cardImageUrl(revealed[i].id)}
+                    alt={revealed[i].name}
+                    reversed={revealed[i].isReversed}
+                  />
+                </SlotCardFlip>
                 <SlotCardName>
                   {revealed[i].name}{revealed[i].isReversed ? ' (R)' : ''}
                 </SlotCardName>
