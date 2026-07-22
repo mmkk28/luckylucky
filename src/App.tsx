@@ -18,7 +18,9 @@ import { cardImageUrl } from '../lib/cards/deck.js'
 import {
   PageBackground,
   TopBar,
-  ContrastToggle,
+  ContrastToggleWrapper,
+  ContrastToggleLabel,
+  ContrastToggleTrack,
   Wrapper,
   Title,
   Subtitle,
@@ -193,13 +195,15 @@ function App() {
           {backLabel && (
             <BackButton onClick={handleBack}>← {backLabel}</BackButton>
           )}
-          <ContrastToggle
-            active={highContrast}
-            onClick={() => setHighContrast((v) => !v)}
-            aria-pressed={highContrast}
-          >
-            {highContrast ? 'High contrast: on' : 'High contrast'}
-          </ContrastToggle>
+          <ContrastToggleWrapper>
+            <ContrastToggleLabel>High contrast</ContrastToggleLabel>
+            <ContrastToggleTrack
+              active={highContrast}
+              role="switch"
+              aria-checked={highContrast}
+              onClick={() => setHighContrast((v) => !v)}
+            />
+          </ContrastToggleWrapper>
         </TopBar>
 
         <Title>Lucky Lucky</Title>

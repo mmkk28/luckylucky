@@ -6,21 +6,42 @@ export const TopBar = styled.div`
   margin-bottom: 0.5rem;
 `
 
-export const ContrastToggle = styled.button<{ active: boolean }>`
+export const ContrastToggleWrapper = styled.label`
   margin-left: auto;
-  background: ${({ active }) => (active ? 'var(--ll-primary, #111)' : 'none')};
-  color: ${({ active }) => (active ? '#fff' : 'var(--ll-primary, #555)')};
-  border: 1.5px solid var(--ll-primary, #555);
-  border-radius: 6px;
-  padding: 0.3rem 0.75rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+  user-select: none;
+`
+
+export const ContrastToggleLabel = styled.span`
   font-size: 0.75rem;
   font-weight: 600;
-  cursor: pointer;
+  color: var(--ll-primary, #555);
   opacity: 0.8;
-  transition: background 0.15s ease, color 0.15s ease, opacity 0.15s ease;
+`
 
-  &:hover {
-    opacity: 1;
+export const ContrastToggleTrack = styled.span<{ active: boolean }>`
+  position: relative;
+  display: inline-block;
+  width: 36px;
+  height: 20px;
+  border-radius: 999px;
+  background: ${({ active }) => (active ? 'var(--ll-primary, #111)' : '#ccc')};
+  transition: background 0.2s ease;
+  flex-shrink: 0;
+
+  &::after {
+    content: '';
+    position: absolute;
+    top: 3px;
+    left: ${({ active }) => (active ? '19px' : '3px')};
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #fff;
+    transition: left 0.2s ease;
   }
 `
 
