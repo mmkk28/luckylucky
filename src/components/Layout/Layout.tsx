@@ -23,19 +23,19 @@ export function Layout() {
   const theme = persona?.themeTokens
   const activePalette = theme ? (highContrast ? theme.paletteHighContrast : theme.palette) : null
 
-  const cssVars = activePalette
-    ? ({
+  const themeVars = activePalette
+    ? {
         '--ll-primary': activePalette[0],
         '--ll-accent': highContrast ? activePalette[0] : activePalette[1],
         '--ll-light': activePalette[2],
         '--ll-label': highContrast ? activePalette[0] : (persona?.labelColor ?? activePalette[0]),
-      } as React.CSSProperties)
-    : {}
+      }
+    : undefined
 
   return (
     <>
       <PageBackground url={theme?.backgroundUrl} />
-      <Wrapper style={cssVars}>
+      <Wrapper vars={themeVars}>
         <TopBar>
           <ContrastToggleWrapper>
             <ContrastToggleLabel>High contrast</ContrastToggleLabel>
