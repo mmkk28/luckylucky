@@ -8,6 +8,9 @@ const mockPersonas: Persona[] = [
   {
     id: 'mystic',
     name: 'Victorian Mystic',
+    caption: 'A Victorian seer who speaks in veiled truths and candlelit ceremony',
+    errorLine: 'The veil has clouded…',
+    labelColor: '#4A1E2B',
     toneDescriptors: ['formal', 'eerie'],
     speechQuirks: [],
     catchphrases: [],
@@ -28,6 +31,9 @@ const mockPersonas: Persona[] = [
   {
     id: 'trickster',
     name: 'Trickster',
+    caption: 'A sly riddler who twists your question before answering it',
+    errorLine: 'Ha! Even I can\'t read the cards when the universe glitches.',
+    labelColor: '#0B3D2E',
     toneDescriptors: ['playful', 'chaotic'],
     speechQuirks: [],
     catchphrases: [],
