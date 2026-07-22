@@ -2,7 +2,7 @@ import { useState } from 'react'
 import type { DrawnCard } from '../../../lib/cards/draw.js'
 import { drawCards } from '../../../lib/cards/draw.js'
 import { CARD_BACK_URL } from '../../../lib/cards/deck.js'
-import { Stage, DeckWrapper, CardLayer, Hint, ShuffleLink } from './QuickDraw.styles'
+import { Stage, DeckWrapper, CardLayer, Hint, PickButton, ShuffleLink } from './QuickDraw.styles'
 
 type Props = {
   deck: { id: string; name: string }[]
@@ -32,6 +32,7 @@ export function QuickDraw({ deck, onDraw }: Props) {
           <CardLayer key={offset} offset={offset} src={CARD_BACK_URL} alt="" />
         ))}
       </DeckWrapper>
+      <PickButton onClick={handlePick}>Pick for me</PickButton>
       <ShuffleLink onClick={() => setShuffleKey((k) => k + 1)}>Shuffle again</ShuffleLink>
     </Stage>
   )

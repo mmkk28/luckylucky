@@ -14,6 +14,7 @@ import {
   SlotCard,
   SlotEmpty,
   SlotCardName,
+  PickButton,
   ShuffleLink,
 } from './IntenseDraw.styles'
 
@@ -92,6 +93,9 @@ export function IntenseDraw({ deck, onDraw }: Props) {
               <CardLayer key={offset} offset={offset} src={CARD_BACK_URL} alt="" />
             ))}
           </DeckWrapper>
+          <PickButton onClick={handlePick}>
+            {revealed.length === 0 ? 'Pick for me' : `Pick card ${revealed.length + 1}`}
+          </PickButton>
           {revealed.length === 0 && (
             <ShuffleLink onClick={handleShuffle}>Shuffle again</ShuffleLink>
           )}
