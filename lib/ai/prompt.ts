@@ -17,7 +17,9 @@ export type PromptInput = {
 
 function formatCard(card: DrawnCard, index?: number): string {
   const position = index !== undefined ? `${index + 1}. ` : ''
-  const orientation = card.isReversed ? 'reversed' : 'upright'
+  const orientation = card.isReversed
+    ? 'REVERSED — read as shadow energy, blocked or internalised potential, resistance to the card\'s upright meaning, or a delayed/distorted version of its lesson'
+    : 'upright'
   return `${position}${card.name} (${orientation})`
 }
 
@@ -47,7 +49,8 @@ Catchphrases to weave in naturally: ${persona.catchphrases.join(' | ')}.
 Forbidden topics: ${persona.forbiddenTopics.join('; ')}.
 If asked something off-limits, respond with exactly: "${persona.declineLine}"
 Always close with a sign-off in the spirit of: "${persona.signOffLine}"
-Reframe traditionally ominous cards (Death, Tower, Ten of Swords, etc.) as transformation and change, never as literal events.`
+Reframe traditionally ominous cards (Death, Tower, Ten of Swords, etc.) as transformation and change, never as literal events.
+When a card is marked REVERSED: lean into shadow energy — the blocked, delayed, or internalised side of that card's meaning. A reversed ominous card may signal the obstacle is easing or the energy is turning inward rather than outward. Never treat reversed as simply "worse" — treat it as a different angle on the same lesson.`
 
   const readingBlock = `The seeker is asking about: ${category.label}.
 Their question: "${question}"
