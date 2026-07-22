@@ -193,15 +193,13 @@ function App() {
           {backLabel && (
             <BackButton onClick={handleBack}>← {backLabel}</BackButton>
           )}
-          {personaId && (
-            <ContrastToggle
-              active={highContrast}
-              onClick={() => setHighContrast((v) => !v)}
-              aria-pressed={highContrast}
-            >
-              {highContrast ? 'High contrast: on' : 'High contrast'}
-            </ContrastToggle>
-          )}
+          <ContrastToggle
+            active={highContrast}
+            onClick={() => setHighContrast((v) => !v)}
+            aria-pressed={highContrast}
+          >
+            {highContrast ? 'High contrast: on' : 'High contrast'}
+          </ContrastToggle>
         </TopBar>
 
         <Title>Lucky Lucky</Title>
