@@ -15,8 +15,8 @@ export const Card = styled.button`
   align-items: center;
   gap: 0.75rem;
   padding: 1rem 1.25rem;
-  background: #fff;
-  border: 1px solid #e0e0e0;
+  background: color-mix(in srgb, var(--ll-primary, #111) 4%, white);
+  border: 1.5px solid color-mix(in srgb, var(--ll-accent, #7c3aed) 25%, transparent);
   border-radius: 12px;
   cursor: pointer;
   text-align: left;
