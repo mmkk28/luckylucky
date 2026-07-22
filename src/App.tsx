@@ -52,6 +52,7 @@ function App() {
   const [question, setQuestion] = useState<Question | null>(null)
   const [mode, setMode] = useState<ReadingMode | null>(null)
   const [drawnCards, setDrawnCards] = useState<DrawnCard[]>([])
+  const [drawSession, setDrawSession] = useState(0)
   const [response, setResponse] = useState('')
   const [status, setStatus] = useState<Status>('idle')
   const [followUpHistory, setFollowUpHistory] = useState<FollowUp[]>([])
@@ -75,6 +76,7 @@ function App() {
   function handleBack() {
     if (drawnCards.length) {
       setDrawnCards([])
+      setDrawSession((n) => n + 1)
       setResponse('')
       setStatus('idle')
       setFollowUpHistory([])
@@ -222,7 +224,7 @@ function App() {
         )}
 
         {personaId && question && mode === 'intense' && (
-          <IntenseDraw key={drawnCards.length === 0 ? 'reset' : 'active'} deck={deck} onDraw={handleDraw} />
+          <IntenseDraw key={drawSession} deck={deck} onDraw={handleDraw} />
         )}
 
         {personaId && drawnCards.length > 0 && (
