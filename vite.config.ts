@@ -4,12 +4,8 @@ import react from '@vitejs/plugin-react'
 export default defineConfig({
   plugins: [react()],
   server: {
-    proxy: {
-      '/api': {
-        target: 'http://localhost:3000',
-        changeOrigin: true,
-      },
-    },
+    // vercel dev passes its expected port via $PORT — respect it so port detection doesn't time out
+    port: process.env.PORT ? parseInt(process.env.PORT) : 5173,
   },
   test: {
     environment: 'jsdom',

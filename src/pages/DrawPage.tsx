@@ -8,7 +8,6 @@ import type { Category } from '../../lib/categories/types.js'
 import type { DrawnCard } from '../../lib/cards/draw.js'
 import { drawCards } from '../../lib/cards/draw.js'
 import type { FollowUp } from '../../lib/ai/prompt.js'
-import { BreatheBeat } from '../components/BreatheBeat/BreatheBeat'
 import { QuickDraw } from '../components/QuickDraw/QuickDraw'
 import { IntenseDraw } from '../components/IntenseDraw/IntenseDraw'
 import { RevealWrapper, RevealImage, CardName } from '../components/QuickDraw/QuickDraw.styles'
@@ -58,8 +57,13 @@ export function DrawPage() {
   )
   const preDrawnRef = useRef(preDrawnCards)
 
-  const [sessionKey, setSessionKey] = useState(0)
-  const [breatheDone, setBreatheDone] = useState(false)
+  // Increments only when user draws — triggers SSE. Starts at 0 so SSE never fires on mount.
+  const [readingTrigger, setReadingTrigger] = useState(0)
+  const readingCardsRef = useRef<DrawnCard[]>([])
+
+  // Key for resetting IntenseDraw component between draws
+  const [drawKey, setDrawKey] = useState(0)
+
   const [drawnCards, setDrawnCards] = useState<DrawnCard[]>([])
 
   const [readingText, setReadingText] = useState('')
@@ -75,7 +79,8 @@ export function DrawPage() {
   const abortRef = useRef<AbortController | null>(null)
 
   useEffect(() => {
-    if (!persona || !question) return
+    // Only fire after the user has drawn (readingTrigger > 0)
+    if (!persona || !question || !readingTrigger) return
 
     abortRef.current?.abort()
     const controller = new AbortController()
@@ -85,7 +90,7 @@ export function DrawPage() {
     setReadingPhase('pending')
     setSessionToken(null)
 
-    const cards = preDrawnRef.current
+    const cards = readingCardsRef.current
 
     ;(async () => {
       try {
@@ -170,7 +175,7 @@ export function DrawPage() {
 
     return () => controller.abort()
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sessionKey])
+  }, [readingTrigger])
 
   useEffect(() => {
     if (readingPhase !== 'typewriter' || !readingText) return
@@ -203,23 +208,21 @@ export function DrawPage() {
     return <Navigate to={`/${personaId}`} replace />
   }
 
-  if (!breatheDone) {
-    return <BreatheBeat personaId={personaId!} onComplete={() => setBreatheDone(true)} />
-  }
-
   function getErrorLine() {
     return persona?.errorLine ?? 'The energy was disrupted. Please try again.'
   }
 
   function handleDraw(cards: DrawnCard[]) {
+    readingCardsRef.current = cards
     setDrawnCards(cards)
+    setReadingTrigger((k) => k + 1)
   }
 
   function handleShuffle() {
     const newCards = drawCards(deck, cardCount)
     preDrawnRef.current = newCards
     setPreDrawnCards(newCards)
-    setSessionKey((k) => k + 1)
+    // No SSE restart — user still needs to draw
   }
 
   async function handleFollowUp(e: React.FormEvent) {
@@ -270,11 +273,12 @@ export function DrawPage() {
   }
 
   function handleDrawAgain() {
+    abortRef.current?.abort()
     const newCards = drawCards(deck, cardCount)
     preDrawnRef.current = newCards
+    readingCardsRef.current = []
     setPreDrawnCards(newCards)
     setDrawnCards([])
-    setSessionKey((k) => k + 1)
     setReadingText('')
     setReadingPhase('pending')
     setTypewriterText('')
@@ -283,6 +287,7 @@ export function DrawPage() {
     setFollowUpInput('')
     setFollowUpStatus('idle')
     setFollowUpCapReached(false)
+    setDrawKey((k) => k + 1)
   }
 
   const displayText = readingPhase === 'typewriter' ? typewriterText : readingText
@@ -300,7 +305,7 @@ export function DrawPage() {
 
       {mode === 'intense' && (
         <IntenseDraw
-          key={sessionKey}
+          key={drawKey}
           preDrawnCards={preDrawnCards}
           onDraw={handleDraw}
           onShuffle={handleShuffle}
@@ -327,7 +332,6 @@ export function DrawPage() {
           )}
 
           <div>
-            {/* Loading — announced once when it appears */}
             {!isReadingVisible && (
               <Subtitle aria-live="polite">The cards are speaking…</Subtitle>
             )}
@@ -348,7 +352,6 @@ export function DrawPage() {
               <>
                 <ReadingSection>
                   <ReadingLabel>Your reading</ReadingLabel>
-                  {/* Visible streaming text — no live region so words aren't announced one by one */}
                   <Response aria-hidden="true">
                     {displayText.split(/\n\n+/).map((para, i) => (
                       <p key={i}>{para}</p>
@@ -356,7 +359,6 @@ export function DrawPage() {
                   </Response>
                 </ReadingSection>
 
-                {/* Hidden live region — announced only once streaming is complete */}
                 <ScreenReaderOnly aria-live="polite" aria-atomic="true">
                   {readingPhase === 'done' ? displayText : ''}
                 </ScreenReaderOnly>
