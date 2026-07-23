@@ -3,6 +3,7 @@ import { aiClient } from '../lib/ai/client.js'
 import { buildPrompt, type FollowUp } from '../lib/ai/prompt.js'
 import { getPersonaById } from '../lib/personas/index.js'
 import { getCategories } from '../lib/categories/index.js'
+import { createReadingToken, advanceToken, checkCap } from '../lib/ai/token.js'
 
 const MAX_ATTEMPTS = 3
 
@@ -23,13 +24,14 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return res.status(405).json({ error: 'Method not allowed' })
   }
 
-  const { question, personaId, categoryId, cardsDrawn, followUpHistory } =
+  const { question, personaId, categoryId, cardsDrawn, followUpHistory, token } =
     req.body as {
       question?: string
       personaId?: string
       categoryId?: string
       cardsDrawn?: { id: string; name: string; isReversed: boolean }[]
       followUpHistory?: FollowUp[]
+      token?: string
     }
 
   if (!question?.trim()) {
@@ -42,9 +44,38 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     ? categories.find((c) => c.id === categoryId)
     : undefined
 
+  const isFollowUp = followUpHistory && followUpHistory.length > 0
+
+  // Follow-up path: verify token and enforce cap
+  if (isFollowUp) {
+    if (!token) {
+      return res.status(400).json({ error: 'token required for follow-ups' })
+    }
+
+    const cap = checkCap(token)
+    if (cap !== 'ok') {
+      const signOffLine = persona?.signOffLine ?? 'Our time together has come to its natural end.'
+      return res.status(200).json({ reading: signOffLine, capReached: true })
+    }
+
+    const prompt = persona && category && cardsDrawn?.length
+      ? buildPrompt({ persona, category, question, cardsDrawn, followUpHistory })
+      : question
+
+    try {
+      const reading = await generateValidated(prompt, persona?.declineLine)
+      const nextToken = advanceToken(token)
+      return res.status(200).json({ reading, token: nextToken, capReached: false })
+    } catch (err) {
+      console.error('[/api/reading follow-up]', err)
+      return res.status(500).json({ error: 'Failed to generate reading' })
+    }
+  }
+
+  // Initial reading path (SSE)
   const prompt =
     persona && category && cardsDrawn?.length
-      ? buildPrompt({ persona, category, question, cardsDrawn, followUpHistory })
+      ? buildPrompt({ persona, category, question, cardsDrawn })
       : question
 
   const wantsSSE = req.headers['accept']?.includes('text/event-stream')
@@ -58,12 +89,15 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     })
 
     try {
-      // Generate and validate the full text before streaming — guardrail requires complete reading
       const reading = await generateValidated(prompt, persona?.declineLine)
 
       for (const token of reading.split(/(\s+)/)) {
         res.write(`data: ${JSON.stringify(token)}\n\n`)
       }
+
+      // Send token before DONE so client can store it before closing the stream
+      const readingToken = createReadingToken()
+      res.write(`data: ${JSON.stringify({ _tok: readingToken })}\n\n`)
       res.write('data: [DONE]\n\n')
     } catch (err) {
       console.error('[/api/reading SSE]', err)
@@ -74,9 +108,11 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return
   }
 
+  // Initial reading JSON fallback (non-SSE)
   try {
     const reading = await generateValidated(prompt, persona?.declineLine)
-    return res.status(200).json({ reading })
+    const readingToken = createReadingToken()
+    return res.status(200).json({ reading, token: readingToken })
   } catch (err) {
     console.error('[/api/reading]', err)
     return res.status(500).json({ error: 'Failed to generate reading' })
