@@ -1,25 +1,18 @@
-import { Ratelimit } from '@upstash/ratelimit'
-import { Redis } from '@upstash/redis'
+import { kv } from '@vercel/kv'
 
-let ratelimit: Ratelimit | null = null
-
-function getInstance(): Ratelimit | null {
-  if (!process.env.UPSTASH_REDIS_REST_URL || !process.env.UPSTASH_REDIS_REST_TOKEN) {
-    return null
-  }
-  if (!ratelimit) {
-    ratelimit = new Ratelimit({
-      redis: Redis.fromEnv(),
-      limiter: Ratelimit.slidingWindow(10, '1 h'),
-      analytics: false,
-    })
-  }
-  return ratelimit
-}
-
+// Fixed window: 10 requests per hour per IP.
+// Silently disabled when KV env vars are absent (local dev).
 export async function checkRateLimit(ip: string): Promise<boolean> {
-  const rl = getInstance()
-  if (!rl) return true  // no Upstash config → pass through (local dev)
-  const { success } = await rl.limit(ip)
-  return success
+  if (!process.env.KV_REST_API_URL || !process.env.KV_REST_API_TOKEN) {
+    return true
+  }
+
+  const bucket = Math.floor(Date.now() / 3_600_000)  // changes every hour
+  const key = `rl:${ip}:${bucket}`
+
+  const count = await kv.incr(key)
+  if (count === 1) {
+    await kv.expire(key, 3600)
+  }
+  return count <= 10
 }
