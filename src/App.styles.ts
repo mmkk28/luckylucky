@@ -200,7 +200,7 @@ export const ReadingLabel = styled.p`
   color: var(--ll-label, #7c3aed);
 `
 
-export const SrOnly = styled.span`
+export const ScreenReaderOnly = styled.span`
   position: absolute;
   width: 1px;
   height: 1px;

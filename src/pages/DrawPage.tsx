@@ -25,7 +25,7 @@ import {
   Response,
   FollowUpSection,
   FollowUpLabel,
-  SrOnly,
+  ScreenReaderOnly,
 } from '../App.styles'
 
 type ReadingPhase = 'pending' | 'streaming' | 'done' | 'typewriter' | 'error'
@@ -357,9 +357,9 @@ export function DrawPage() {
                 </ReadingSection>
 
                 {/* Hidden live region — announced only once streaming is complete */}
-                <SrOnly aria-live="polite" aria-atomic="true">
+                <ScreenReaderOnly aria-live="polite" aria-atomic="true">
                   {readingPhase === 'done' ? displayText : ''}
-                </SrOnly>
+                </ScreenReaderOnly>
 
                 {readingPhase === 'done' && !followUpCapReached && (
                   <FollowUpSection as="form" onSubmit={handleFollowUp}>
