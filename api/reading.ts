@@ -4,6 +4,20 @@ import { buildPrompt, type FollowUp } from '../lib/ai/prompt.js'
 import { getPersonaById } from '../lib/personas/index.js'
 import { getCategories } from '../lib/categories/index.js'
 
+const MAX_ATTEMPTS = 3
+
+async function generateValidated(prompt: string, declineLine?: string): Promise<string> {
+  let last = ''
+  for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
+    const candidate = await aiClient.generate(prompt)
+    const valid = await aiClient.validate(candidate, declineLine)
+    if (valid) return candidate
+    last = candidate
+    console.warn(`[/api/reading] attempt ${attempt + 1} failed validation`)
+  }
+  return last
+}
+
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method not allowed' })
@@ -44,8 +58,11 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     })
 
     try {
-      for await (const chunk of aiClient.generateStream(prompt)) {
-        res.write(`data: ${JSON.stringify(chunk)}\n\n`)
+      // Generate and validate the full text before streaming — guardrail requires complete reading
+      const reading = await generateValidated(prompt, persona?.declineLine)
+
+      for (const token of reading.split(/(\s+)/)) {
+        res.write(`data: ${JSON.stringify(token)}\n\n`)
       }
       res.write('data: [DONE]\n\n')
     } catch (err) {
@@ -58,7 +75,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   }
 
   try {
-    const reading = await aiClient.generate(prompt)
+    const reading = await generateValidated(prompt, persona?.declineLine)
     return res.status(200).json({ reading })
   } catch (err) {
     console.error('[/api/reading]', err)
