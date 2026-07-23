@@ -4,6 +4,7 @@ import { buildPrompt, type FollowUp } from '../lib/ai/prompt.js'
 import { getPersonaById } from '../lib/personas/index.js'
 import { getCategories } from '../lib/categories/index.js'
 import { createReadingToken, advanceToken, checkCap } from '../lib/ai/token.js'
+import { checkRateLimit } from '../lib/rateLimit.js'
 
 const MAX_ATTEMPTS = 3
 
@@ -22,6 +23,15 @@ async function generateValidated(prompt: string, declineLine?: string): Promise<
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method not allowed' })
+  }
+
+  const ip =
+    (req.headers['x-forwarded-for'] as string | undefined)?.split(',')[0].trim() ??
+    req.socket.remoteAddress ??
+    'unknown'
+
+  if (!(await checkRateLimit(ip))) {
+    return res.status(429).json({ error: 'Too many requests — please try again later.' })
   }
 
   const { question, personaId, categoryId, cardsDrawn, followUpHistory, token } =
