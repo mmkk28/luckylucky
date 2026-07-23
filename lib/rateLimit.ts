@@ -4,12 +4,12 @@ import { Redis } from '@upstash/redis'
 let ratelimit: Ratelimit | null = null
 
 function getInstance(): Ratelimit | null {
-  if (!process.env.UPSTASH_REDIS_REST_URL || !process.env.UPSTASH_REDIS_REST_TOKEN) {
-    return null
-  }
+  const url = process.env.KV_REST_API_URL
+  const token = process.env.KV_REST_API_TOKEN
+  if (!url || !token) return null
   if (!ratelimit) {
     ratelimit = new Ratelimit({
-      redis: Redis.fromEnv(),
+      redis: new Redis({ url, token }),
       limiter: Ratelimit.slidingWindow(10, '1 h'),
       analytics: false,
     })
