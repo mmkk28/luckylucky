@@ -1,4 +1,5 @@
 import type { Persona } from '../../../lib/personas/types.js'
+import { resolveAssetUrl } from '../../../lib/cards/deck.js'
 import { Grid, Card, Avatar, Caption, Name } from './PersonaPicker.styles'
 
 type Props = {
@@ -17,7 +18,7 @@ export function PersonaPicker({ personas, onSelect }: Props) {
           primaryColor={persona.themeTokens.palette[0]}
           aria-label={`${persona.name} — ${persona.caption}`}
         >
-          <Avatar src={persona.themeTokens.avatarUrl} alt={persona.name} />
+          <Avatar src={resolveAssetUrl(persona.themeTokens.avatarUrl)} alt={persona.name} />
           <Name primaryColor={persona.themeTokens.palette[0]}>{persona.name}</Name>
           <Caption>{persona.caption}</Caption>
         </Card>

@@ -1,4 +1,5 @@
 import type { Persona } from '../../../lib/personas/types.js'
+import { resolveAssetUrl } from '../../../lib/cards/deck.js'
 import { Container, Avatar, Label, Name, Text } from './PersonaHeader.styles'
 
 type Props = {
@@ -8,7 +9,7 @@ type Props = {
 export function PersonaHeader({ persona }: Props) {
   return (
     <Container>
-      <Avatar src={persona.themeTokens.avatarUrl} alt={persona.name} />
+      <Avatar src={resolveAssetUrl(persona.themeTokens.avatarUrl)} alt={persona.name} />
       <Text>
         <Label>Reading with</Label>
         <Name>{persona.name}</Name>

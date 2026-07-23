@@ -2,6 +2,7 @@ import { Outlet, useParams } from 'react-router-dom'
 import { Global, css } from '@emotion/react'
 import personasData from '../../../docs/persona-schemas-final.json'
 import type { Persona } from '../../../lib/personas/types.js'
+import { resolveAssetUrl } from '../../../lib/cards/deck.js'
 import { PersonaHeader } from '../PersonaHeader/PersonaHeader'
 import { useHighContrast } from '../../hooks/useHighContrast'
 import {
@@ -38,7 +39,7 @@ export function Layout() {
   return (
     <>
       <Global styles={themeCSS} />
-      <PageBackground url={theme?.backgroundUrl} />
+      <PageBackground url={theme?.backgroundUrl ? resolveAssetUrl(theme.backgroundUrl) : undefined} />
       <Wrapper>
         <TopBar>
           <ContrastToggleWrapper>
