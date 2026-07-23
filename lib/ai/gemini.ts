@@ -27,4 +27,15 @@ export class GeminiClient extends BaseAIClient {
     })
     return response.text ?? ''
   }
+
+  async *generateStream(prompt: string): AsyncGenerator<string> {
+    const stream = await this.client.models.generateContentStream({
+      model: process.env.GEMINI_MODEL ?? 'gemini-flash-latest',
+      contents: prompt,
+      config: { systemInstruction: SYSTEM_PROMPT },
+    })
+    for await (const chunk of stream) {
+      if (chunk.text) yield chunk.text
+    }
+  }
 }

@@ -7,6 +7,9 @@ import type { DrawnCard } from '../../../lib/cards/draw'
 const persona: Persona = {
   id: 'mystic',
   name: 'Victorian Mystic',
+  caption: 'A Victorian seer',
+  errorLine: 'The energy was disrupted.',
+  labelColor: '#C9A227',
   toneDescriptors: ['formal', 'eerie'],
   speechQuirks: ['archaic phrasing'],
   catchphrases: ['The cards do not lie.'],

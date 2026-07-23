@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useParams, Navigate } from 'react-router-dom'
 import personasData from '../../docs/persona-schemas-final.json'
 import categoriesData from '../../docs/categories.json'
@@ -6,6 +6,7 @@ import deckData from '../../docs/tarot-deck.json'
 import type { Persona } from '../../lib/personas/types.js'
 import type { Category } from '../../lib/categories/types.js'
 import type { DrawnCard } from '../../lib/cards/draw.js'
+import { drawCards } from '../../lib/cards/draw.js'
 import type { FollowUp } from '../../lib/ai/prompt.js'
 import { BreatheBeat } from '../components/BreatheBeat/BreatheBeat'
 import { QuickDraw } from '../components/QuickDraw/QuickDraw'
@@ -26,7 +27,8 @@ import {
   FollowUpLabel,
 } from '../App.styles'
 
-type Status = 'idle' | 'loading' | 'done' | 'error'
+type ReadingPhase = 'pending' | 'streaming' | 'done' | 'typewriter' | 'error'
+type FollowUpStatus = 'idle' | 'loading' | 'done' | 'error'
 
 const personas = personasData as Persona[]
 const categories = categoriesData as Category[]
@@ -44,18 +46,145 @@ function resolveQuestion(categoryId: string, questionIndex: number) {
 export function DrawPage() {
   const { personaId, categoryId, questionIndex, mode } = useParams()
 
-  const [breatheDone, setBreatheDone] = useState(false)
-  const [drawnCards, setDrawnCards] = useState<DrawnCard[]>([])
-  const [drawSession, setDrawSession] = useState(0)
-  const [response, setResponse] = useState('')
-  const [status, setStatus] = useState<Status>('idle')
-  const [followUpHistory, setFollowUpHistory] = useState<FollowUp[]>([])
-  const [followUpInput, setFollowUpInput] = useState('')
-  const [followUpStatus, setFollowUpStatus] = useState<Status>('idle')
-
   const persona = personas.find((p) => p.id === personaId) ?? null
   const idx = Number(questionIndex)
   const question = categoryId ? resolveQuestion(categoryId, idx) : null
+
+  const cardCount = mode === 'intense' ? 3 : 1
+  const [preDrawnCards] = useState<DrawnCard[]>(() => drawCards(deck, cardCount))
+
+  const [breatheDone, setBreatheDone] = useState(false)
+  const [drawnCards, setDrawnCards] = useState<DrawnCard[]>([])
+  const [drawSession, setDrawSession] = useState(0)
+
+  const [readingText, setReadingText] = useState('')
+  const [readingPhase, setReadingPhase] = useState<ReadingPhase>('pending')
+  const [typewriterText, setTypewriterText] = useState('')
+
+  const [followUpHistory, setFollowUpHistory] = useState<FollowUp[]>([])
+  const [followUpInput, setFollowUpInput] = useState('')
+  const [followUpStatus, setFollowUpStatus] = useState<FollowUpStatus>('idle')
+
+  const abortRef = useRef<AbortController | null>(null)
+
+  // Fire SSE generation at mount (parallel to breathe + draw ritual)
+  useEffect(() => {
+    if (!persona || !question) return
+
+    abortRef.current?.abort()
+    const controller = new AbortController()
+    abortRef.current = controller
+
+    setReadingText('')
+    setReadingPhase('pending')
+
+    ;(async () => {
+      try {
+        const res = await fetch('/api/reading', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'text/event-stream',
+          },
+          body: JSON.stringify({
+            question: question.text,
+            personaId,
+            categoryId,
+            cardsDrawn: preDrawnCards,
+          }),
+          signal: controller.signal,
+        })
+
+        if (!res.ok || !res.body) throw new Error(`${res.status}`)
+
+        const reader = res.body.getReader()
+        const decoder = new TextDecoder()
+        let buffer = ''
+
+        setReadingPhase('streaming')
+
+        while (true) {
+          const { done, value } = await reader.read()
+          if (done) break
+
+          buffer += decoder.decode(value, { stream: true })
+          const lines = buffer.split('\n')
+          buffer = lines.pop() ?? ''
+
+          for (const line of lines) {
+            if (!line.startsWith('data: ')) continue
+            const raw = line.slice(6)
+            if (raw === '[DONE]') {
+              setReadingPhase('done')
+              return
+            }
+            if (raw === '[ERROR]') throw new Error('stream error')
+            try {
+              setReadingText((prev) => prev + JSON.parse(raw))
+            } catch {
+              // malformed chunk — skip
+            }
+          }
+        }
+
+        setReadingPhase('done')
+      } catch (err) {
+        if ((err as Error).name === 'AbortError') return
+        // SSE failed — fall back to regular POST
+        try {
+          const res = await fetch('/api/reading', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              question: question.text,
+              personaId,
+              categoryId,
+              cardsDrawn: preDrawnCards,
+            }),
+            signal: controller.signal,
+          })
+          if (!res.ok) throw new Error(`${res.status}`)
+          const data = await res.json()
+          setReadingText(data.reading)
+          setReadingPhase('typewriter')
+        } catch (fallbackErr) {
+          if ((fallbackErr as Error).name === 'AbortError') return
+          setReadingPhase('error')
+        }
+      }
+    })()
+
+    return () => controller.abort()
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [drawSession])
+
+  // Typewriter animation for fallback path
+  useEffect(() => {
+    if (readingPhase !== 'typewriter' || !readingText) return
+
+    setTypewriterText('')
+    let i = 0
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+    if (prefersReduced) {
+      setTypewriterText(readingText)
+      setReadingPhase('done')
+      return
+    }
+
+    const interval = setInterval(() => {
+      i++
+      setTypewriterText(readingText.slice(0, i))
+      if (i >= readingText.length) {
+        clearInterval(interval)
+        setReadingPhase('done')
+      }
+    }, 18)
+
+    return () => clearInterval(interval)
+  }, [readingPhase, readingText])
 
   if (!persona || !question || (mode !== 'quick' && mode !== 'intense')) {
     return <Navigate to={`/${personaId}`} replace />
@@ -69,29 +198,8 @@ export function DrawPage() {
     return persona?.errorLine ?? 'The energy was disrupted. Please try again.'
   }
 
-  async function handleDraw(cards: DrawnCard[]) {
+  function handleDraw(cards: DrawnCard[]) {
     setDrawnCards(cards)
-    setStatus('loading')
-    setResponse('')
-
-    try {
-      const res = await fetch('/api/reading', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          question: question?.text,
-          personaId,
-          categoryId,
-          cardsDrawn: cards,
-        }),
-      })
-      if (!res.ok) throw new Error(`${res.status}`)
-      const data = await res.json()
-      setResponse(data.reading)
-      setStatus('done')
-    } catch {
-      setStatus('error')
-    }
   }
 
   async function handleFollowUp(e: React.FormEvent) {
@@ -100,7 +208,7 @@ export function DrawPage() {
 
     const newHistory: FollowUp[] = [
       ...followUpHistory,
-      { question: question?.text ?? '', reading: response },
+      { question: question?.text ?? '', reading: readingText },
     ]
 
     setFollowUpStatus('loading')
@@ -120,7 +228,8 @@ export function DrawPage() {
       if (!res.ok) throw new Error(`${res.status}`)
       const data = await res.json()
       setFollowUpHistory(newHistory)
-      setResponse(data.reading)
+      setReadingText(data.reading)
+      setReadingPhase('done')
       setFollowUpInput('')
       setFollowUpStatus('done')
     } catch {
@@ -131,26 +240,32 @@ export function DrawPage() {
   function handleDrawAgain() {
     setDrawnCards([])
     setDrawSession((n) => n + 1)
-    setResponse('')
-    setStatus('idle')
+    setReadingText('')
+    setReadingPhase('pending')
+    setTypewriterText('')
     setFollowUpHistory([])
     setFollowUpInput('')
     setFollowUpStatus('idle')
   }
 
+  const displayText =
+    readingPhase === 'typewriter' ? typewriterText : readingText
+
+  const isReadingVisible = readingPhase !== 'pending' || readingText.length > 0
+
   return (
     <>
       {mode === 'quick' && !drawnCards.length && (
-        <QuickDraw deck={deck} onDraw={handleDraw} />
+        <QuickDraw preDrawnCards={preDrawnCards} onDraw={handleDraw} />
       )}
 
       {mode === 'intense' && (
-        <IntenseDraw key={drawSession} deck={deck} onDraw={handleDraw} />
+        <IntenseDraw key={drawSession} preDrawnCards={preDrawnCards} onDraw={handleDraw} />
       )}
 
       {drawnCards.length > 0 && (
         <>
-          {status === 'done' && (
+          {(readingPhase === 'done') && (
             <Button onClick={handleDrawAgain}>
               Draw again
             </Button>
@@ -169,9 +284,10 @@ export function DrawPage() {
             </RevealWrapper>
           )}
 
-          <div aria-live="polite" aria-atomic="true">
-            {status === 'loading' && <Subtitle>The cards are speaking…</Subtitle>}
-            {status === 'error' && (
+          <div aria-live="polite" aria-atomic="false">
+            {!isReadingVisible && <Subtitle>The cards are speaking…</Subtitle>}
+
+            {readingPhase === 'error' && (
               <>
                 <ReadingSection>
                   <ReadingLabel>Your reading</ReadingLabel>
@@ -179,41 +295,44 @@ export function DrawPage() {
                     <ErrorLine>{getErrorLine()}</ErrorLine>
                   </Response>
                 </ReadingSection>
-                <RetryButton onClick={() => handleDraw(drawnCards)}>
+                <RetryButton onClick={handleDrawAgain}>
                   Try again
                 </RetryButton>
               </>
             )}
-            {status === 'done' && response && (
+
+            {isReadingVisible && readingPhase !== 'error' && displayText && (
               <>
                 <ReadingSection>
                   <ReadingLabel>Your reading</ReadingLabel>
                   <Response>
-                    {response.split(/\n\n+/).map((para, i) => (
+                    {displayText.split(/\n\n+/).map((para, i) => (
                       <p key={i}>{para}</p>
                     ))}
                   </Response>
                 </ReadingSection>
 
-                <FollowUpSection as="form" onSubmit={handleFollowUp}>
-                  <FollowUpLabel>Want to know more? Ask a follow-up.</FollowUpLabel>
-                  <Input
-                    type="text"
-                    value={followUpInput}
-                    onChange={(e) => setFollowUpInput(e.target.value)}
-                    placeholder="Ask the cards…"
-                    disabled={followUpStatus === 'loading'}
-                  />
-                  <Button
-                    type="submit"
-                    disabled={followUpStatus === 'loading' || !followUpInput.trim()}
-                  >
-                    {followUpStatus === 'loading' ? 'Reading…' : 'Show more'}
-                  </Button>
-                  {followUpStatus === 'error' && (
-                    <ErrorMessage>{getErrorLine()}</ErrorMessage>
-                  )}
-                </FollowUpSection>
+                {readingPhase === 'done' && (
+                  <FollowUpSection as="form" onSubmit={handleFollowUp}>
+                    <FollowUpLabel>Want to know more? Ask a follow-up.</FollowUpLabel>
+                    <Input
+                      type="text"
+                      value={followUpInput}
+                      onChange={(e) => setFollowUpInput(e.target.value)}
+                      placeholder="Ask the cards…"
+                      disabled={followUpStatus === 'loading'}
+                    />
+                    <Button
+                      type="submit"
+                      disabled={followUpStatus === 'loading' || !followUpInput.trim()}
+                    >
+                      {followUpStatus === 'loading' ? 'Reading…' : 'Show more'}
+                    </Button>
+                    {followUpStatus === 'error' && (
+                      <ErrorMessage>{getErrorLine()}</ErrorMessage>
+                    )}
+                  </FollowUpSection>
+                )}
               </>
             )}
           </div>

@@ -33,6 +33,30 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       ? buildPrompt({ persona, category, question, cardsDrawn, followUpHistory })
       : question
 
+  const wantsSSE = req.headers['accept']?.includes('text/event-stream')
+
+  if (wantsSSE) {
+    res.writeHead(200, {
+      'Content-Type': 'text/event-stream; charset=utf-8',
+      'Cache-Control': 'no-cache, no-transform',
+      'Connection': 'keep-alive',
+      'X-Accel-Buffering': 'no',
+    })
+
+    try {
+      for await (const chunk of aiClient.generateStream(prompt)) {
+        res.write(`data: ${JSON.stringify(chunk)}\n\n`)
+      }
+      res.write('data: [DONE]\n\n')
+    } catch (err) {
+      console.error('[/api/reading SSE]', err)
+      res.write('data: [ERROR]\n\n')
+    }
+
+    res.end()
+    return
+  }
+
   try {
     const reading = await aiClient.generate(prompt)
     return res.status(200).json({ reading })

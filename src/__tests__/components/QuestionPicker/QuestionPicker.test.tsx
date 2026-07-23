@@ -5,8 +5,8 @@ import { QuestionPicker } from '../../../../src/components/QuestionPicker/Questi
 import type { Question } from '../../../../lib/categories/types.js'
 
 const mockQuestions: Question[] = [
-  { text: 'Am I opening myself to love right now?' },
-  { text: "What's holding me back in my relationships?" },
+  { id: 'q1', text: 'Am I opening myself to love right now?' },
+  { id: 'q2', text: "What's holding me back in my relationships?" },
 ]
 
 describe('QuestionPicker', () => {

@@ -4,4 +4,8 @@ export abstract class BaseAIClient {
   async generate(prompt: string): Promise<string> {
     return this._callApi(prompt)
   }
+
+  async *generateStream(prompt: string): AsyncGenerator<string> {
+    yield await this.generate(prompt)
+  }
 }
