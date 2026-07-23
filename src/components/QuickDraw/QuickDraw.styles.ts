@@ -44,6 +44,7 @@ export const CardLayer = styled.img<{ offset: number }>`
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
   top: ${({ offset }) => offset * -4}px;
   left: ${({ offset }) => offset * 3}px;
+  filter: var(--ll-card-filter, none);
 `
 
 const flipIn = keyframes`
@@ -67,6 +68,7 @@ export const RevealImage = styled.img<{ reversed: boolean }>`
   border: 3px solid white;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
   transform: ${({ reversed }) => (reversed ? 'rotate(180deg)' : 'none')};
+  filter: var(--ll-card-filter, none);
 `
 
 export const CardName = styled.p`

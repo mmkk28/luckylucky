@@ -56,6 +56,7 @@ export const CardLayer = styled.img<{ offset: number }>`
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
   top: ${({ offset }) => offset * -4}px;
   left: ${({ offset }) => offset * 3}px;
+  filter: var(--ll-card-filter, none);
 `
 
 export const SlotsRow = styled.div`
@@ -93,6 +94,7 @@ export const SlotCard = styled.img<{ reversed: boolean }>`
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
   transform: ${({ reversed }) => (reversed ? 'rotate(180deg)' : 'none')};
   display: block;
+  filter: var(--ll-card-filter, none);
 `
 
 export const SlotEmpty = styled.div`

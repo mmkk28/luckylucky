@@ -31,6 +31,7 @@ export function Layout() {
           --ll-accent: ${highContrast ? activePalette[0] : activePalette[1]};
           --ll-light: ${activePalette[2]};
           --ll-label: ${highContrast ? activePalette[0] : (persona?.labelColor ?? activePalette[0])};
+          --ll-card-filter: ${highContrast ? 'none' : (theme?.cardFilter ?? 'none')};
         }
       `
     : css`:root {}`
