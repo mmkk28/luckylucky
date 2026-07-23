@@ -6,6 +6,9 @@ import type { Persona } from '../../../../lib/personas/types.js'
 const mockPersona: Persona = {
   id: 'mystic',
   name: 'Victorian Mystic',
+  caption: 'A Victorian seer',
+  errorLine: 'The energy was disrupted.',
+  labelColor: '#C9A227',
   toneDescriptors: [],
   speechQuirks: [],
   catchphrases: [],

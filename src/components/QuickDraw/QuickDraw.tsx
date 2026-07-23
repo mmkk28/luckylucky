@@ -1,27 +1,22 @@
-import { useState } from 'react'
 import type { DrawnCard } from '../../../lib/cards/draw.js'
-import { drawCards } from '../../../lib/cards/draw.js'
 import { CARD_BACK_URL } from '../../../lib/cards/deck.js'
 import { Stage, DeckWrapper, CardLayer, Hint, PickButton, ShuffleLink } from './QuickDraw.styles'
 
 type Props = {
-  deck: { id: string; name: string }[]
+  preDrawnCards: DrawnCard[]
   onDraw: (cards: DrawnCard[]) => void
+  onShuffle: () => void
 }
 
-export function QuickDraw({ deck, onDraw }: Props) {
-  const [shuffleKey, setShuffleKey] = useState(0)
-
+export function QuickDraw({ preDrawnCards, onDraw, onShuffle }: Props) {
   function handlePick() {
-    const [card] = drawCards(deck, 1)
-    onDraw([card])
+    onDraw(preDrawnCards)
   }
 
   return (
     <Stage>
       <Hint>Focus on your question. Tap the deck when ready.</Hint>
       <DeckWrapper
-        key={shuffleKey}
         onClick={handlePick}
         onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && handlePick()}
         role="button"
@@ -33,7 +28,7 @@ export function QuickDraw({ deck, onDraw }: Props) {
         ))}
       </DeckWrapper>
       <PickButton onClick={handlePick}>Pick for me</PickButton>
-      <ShuffleLink onClick={() => setShuffleKey((k) => k + 1)}>Shuffle again</ShuffleLink>
+      <ShuffleLink onClick={onShuffle}>Shuffle again</ShuffleLink>
     </Stage>
   )
 }
