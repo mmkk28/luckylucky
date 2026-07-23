@@ -26,7 +26,7 @@ export const DeckWrapper = styled.div`
   outline: none;
 
   &:focus-visible {
-    outline: 3px solid var(--ll-accent, #7c3aed);
+    outline: 3px solid var(--ll-primary, #111);
     outline-offset: 4px;
   }
 
@@ -99,7 +99,7 @@ export const PickButton = styled.button`
   }
 
   &:focus-visible {
-    outline: 3px solid var(--ll-accent, #7c3aed);
+    outline: 3px solid var(--ll-primary, #111);
     outline-offset: 2px;
   }
 `

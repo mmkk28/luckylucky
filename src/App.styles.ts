@@ -126,7 +126,7 @@ export const Input = styled.input`
   border-radius: 8px;
 
   &:focus {
-    outline: 3px solid var(--ll-accent, #7c3aed);
+    outline: 3px solid var(--ll-primary, #111);
     outline-offset: 1px;
     border-color: transparent;
   }
