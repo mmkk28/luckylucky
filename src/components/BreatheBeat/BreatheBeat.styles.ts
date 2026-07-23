@@ -36,6 +36,7 @@ export const Orb = styled.div<{ config: OrbConfig }>`
   height: 100px;
   border-radius: 50%;
   background: radial-gradient(circle at 35% 35%, var(--ll-accent, #7c3aed), var(--ll-primary, #111));
+  box-shadow: 0 0 40px rgba(124, 58, 237, 0.35);
   box-shadow: 0 0 40px color-mix(in srgb, var(--ll-accent, #7c3aed) 35%, transparent);
 
   @media (prefers-reduced-motion: no-preference) {

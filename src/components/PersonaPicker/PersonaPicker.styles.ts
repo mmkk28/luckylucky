@@ -24,6 +24,7 @@ export const Card = styled.button<{ accentColor: string; primaryColor: string }>
   transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
 
   &:hover {
+    background: #f0f0f0;
     background: color-mix(in srgb, ${({ accentColor }) => accentColor} 10%, white);
     border-color: ${({ accentColor }) => accentColor};
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);

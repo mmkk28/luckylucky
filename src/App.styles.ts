@@ -75,6 +75,7 @@ export const Wrapper = styled.main`
   font-family: sans-serif;
   background: rgba(255, 255, 255, 0.88);
   border-radius: 16px;
+  -webkit-backdrop-filter: blur(6px);
   backdrop-filter: blur(6px);
   box-shadow: 0 8px 40px rgba(0, 0, 0, 0.14);
 `
@@ -214,7 +215,9 @@ export const ScreenReaderOnly = styled.span`
 
 export const Response = styled.section`
   padding: 1.25rem;
+  background: #f3f3f3;
   background: color-mix(in srgb, var(--ll-primary, #111) 5%, white);
+  border: 1.5px solid rgba(124, 58, 237, 0.35);
   border: 1.5px solid color-mix(in srgb, var(--ll-accent, #7c3aed) 35%, transparent);
   border-radius: 12px;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.07);
