@@ -51,11 +51,19 @@ export function DrawPage() {
   const question = categoryId ? resolveQuestion(categoryId, idx) : null
 
   const cardCount = mode === 'intense' ? 3 : 1
-  const [preDrawnCards] = useState<DrawnCard[]>(() => drawCards(deck, cardCount))
+
+  // Pre-drawn cards — stable until shuffle or draw-again
+  const [preDrawnCards, setPreDrawnCards] = useState<DrawnCard[]>(
+    () => drawCards(deck, cardCount)
+  )
+  // Ref so the SSE effect always reads the latest cards without re-subscribing
+  const preDrawnRef = useRef(preDrawnCards)
+
+  // sessionKey drives SSE restarts (shuffle or draw-again)
+  const [sessionKey, setSessionKey] = useState(0)
 
   const [breatheDone, setBreatheDone] = useState(false)
   const [drawnCards, setDrawnCards] = useState<DrawnCard[]>([])
-  const [drawSession, setDrawSession] = useState(0)
 
   const [readingText, setReadingText] = useState('')
   const [readingPhase, setReadingPhase] = useState<ReadingPhase>('pending')
@@ -67,7 +75,7 @@ export function DrawPage() {
 
   const abortRef = useRef<AbortController | null>(null)
 
-  // Fire SSE generation at mount (parallel to breathe + draw ritual)
+  // Fire SSE generation at mount (and on shuffle / draw-again)
   useEffect(() => {
     if (!persona || !question) return
 
@@ -77,6 +85,8 @@ export function DrawPage() {
 
     setReadingText('')
     setReadingPhase('pending')
+
+    const cards = preDrawnRef.current
 
     ;(async () => {
       try {
@@ -90,7 +100,7 @@ export function DrawPage() {
             question: question.text,
             personaId,
             categoryId,
-            cardsDrawn: preDrawnCards,
+            cardsDrawn: cards,
           }),
           signal: controller.signal,
         })
@@ -139,7 +149,7 @@ export function DrawPage() {
               question: question.text,
               personaId,
               categoryId,
-              cardsDrawn: preDrawnCards,
+              cardsDrawn: cards,
             }),
             signal: controller.signal,
           })
@@ -156,7 +166,7 @@ export function DrawPage() {
 
     return () => controller.abort()
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [drawSession])
+  }, [sessionKey])
 
   // Typewriter animation for fallback path
   useEffect(() => {
@@ -202,6 +212,13 @@ export function DrawPage() {
     setDrawnCards(cards)
   }
 
+  function handleShuffle() {
+    const newCards = drawCards(deck, cardCount)
+    preDrawnRef.current = newCards
+    setPreDrawnCards(newCards)
+    setSessionKey((k) => k + 1)
+  }
+
   async function handleFollowUp(e: React.FormEvent) {
     e.preventDefault()
     if (!followUpInput.trim()) return
@@ -238,8 +255,11 @@ export function DrawPage() {
   }
 
   function handleDrawAgain() {
+    const newCards = drawCards(deck, cardCount)
+    preDrawnRef.current = newCards
+    setPreDrawnCards(newCards)
     setDrawnCards([])
-    setDrawSession((n) => n + 1)
+    setSessionKey((k) => k + 1)
     setReadingText('')
     setReadingPhase('pending')
     setTypewriterText('')
@@ -256,16 +276,25 @@ export function DrawPage() {
   return (
     <>
       {mode === 'quick' && !drawnCards.length && (
-        <QuickDraw preDrawnCards={preDrawnCards} onDraw={handleDraw} />
+        <QuickDraw
+          preDrawnCards={preDrawnCards}
+          onDraw={handleDraw}
+          onShuffle={handleShuffle}
+        />
       )}
 
-      {mode === 'intense' && (
-        <IntenseDraw key={drawSession} preDrawnCards={preDrawnCards} onDraw={handleDraw} />
+      {mode === 'intense' && !drawnCards.length && (
+        <IntenseDraw
+          key={sessionKey}
+          preDrawnCards={preDrawnCards}
+          onDraw={handleDraw}
+          onShuffle={handleShuffle}
+        />
       )}
 
       {drawnCards.length > 0 && (
         <>
-          {(readingPhase === 'done') && (
+          {readingPhase === 'done' && (
             <Button onClick={handleDrawAgain}>
               Draw again
             </Button>

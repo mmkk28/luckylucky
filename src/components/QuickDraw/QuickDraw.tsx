@@ -1,13 +1,14 @@
 import type { DrawnCard } from '../../../lib/cards/draw.js'
 import { CARD_BACK_URL } from '../../../lib/cards/deck.js'
-import { Stage, DeckWrapper, CardLayer, Hint, PickButton } from './QuickDraw.styles'
+import { Stage, DeckWrapper, CardLayer, Hint, PickButton, ShuffleLink } from './QuickDraw.styles'
 
 type Props = {
   preDrawnCards: DrawnCard[]
   onDraw: (cards: DrawnCard[]) => void
+  onShuffle: () => void
 }
 
-export function QuickDraw({ preDrawnCards, onDraw }: Props) {
+export function QuickDraw({ preDrawnCards, onDraw, onShuffle }: Props) {
   function handlePick() {
     onDraw(preDrawnCards)
   }
@@ -27,6 +28,7 @@ export function QuickDraw({ preDrawnCards, onDraw }: Props) {
         ))}
       </DeckWrapper>
       <PickButton onClick={handlePick}>Pick for me</PickButton>
+      <ShuffleLink onClick={onShuffle}>Shuffle again</ShuffleLink>
     </Stage>
   )
 }

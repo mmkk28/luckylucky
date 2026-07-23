@@ -14,6 +14,7 @@ import {
   SlotEmpty,
   SlotCardName,
   PickButton,
+  ShuffleLink,
 } from './IntenseDraw.styles'
 
 const POSITIONS = ['Past', 'Present', 'Future'] as const
@@ -21,9 +22,10 @@ const POSITIONS = ['Past', 'Present', 'Future'] as const
 type Props = {
   preDrawnCards: DrawnCard[]
   onDraw: (cards: DrawnCard[]) => void
+  onShuffle: () => void
 }
 
-export function IntenseDraw({ preDrawnCards, onDraw }: Props) {
+export function IntenseDraw({ preDrawnCards, onDraw, onShuffle }: Props) {
   const [revealed, setRevealed] = useState<DrawnCard[]>([])
 
   function handlePick() {
@@ -85,6 +87,9 @@ export function IntenseDraw({ preDrawnCards, onDraw }: Props) {
           <PickButton onClick={handlePick}>
             {revealed.length === 0 ? 'Pick for me' : `Pick card ${revealed.length + 1}`}
           </PickButton>
+          {revealed.length === 0 && (
+            <ShuffleLink onClick={onShuffle}>Shuffle again</ShuffleLink>
+          )}
         </>
       )}
     </Stage>
