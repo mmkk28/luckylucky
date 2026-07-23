@@ -64,8 +64,8 @@ ${formatCards(cardsDrawn)}`
 
   const modeNote =
     cardsDrawn.length === 1
-      ? 'Give a focused single-card reading of 2 paragraphs in your voice.'
-      : 'Give a past-present-future three-card reading of 3 paragraphs in your voice, one paragraph per card.'
+      ? 'Give a focused single-card reading of 2 short paragraphs in your voice. Each paragraph is 2–3 sentences. Total response under 120 words.'
+      : 'Give a past-present-future three-card reading of 3 short paragraphs in your voice, one paragraph per card. Each paragraph is 2–3 sentences. Total response under 180 words.'
 
   return `${characterBlock}\n\n${readingBlock}${historyBlock}\n\n${modeNote}`
 }
