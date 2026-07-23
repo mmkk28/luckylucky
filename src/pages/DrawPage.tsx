@@ -25,6 +25,7 @@ import {
   Response,
   FollowUpSection,
   FollowUpLabel,
+  ScreenReaderOnly,
 } from '../App.styles'
 
 type ReadingPhase = 'pending' | 'streaming' | 'done' | 'typewriter' | 'error'
@@ -325,11 +326,14 @@ export function DrawPage() {
             </RevealWrapper>
           )}
 
-          <div aria-live="polite" aria-atomic="false">
-            {!isReadingVisible && <Subtitle>The cards are speaking…</Subtitle>}
+          <div>
+            {/* Loading — announced once when it appears */}
+            {!isReadingVisible && (
+              <Subtitle aria-live="polite">The cards are speaking…</Subtitle>
+            )}
 
             {readingPhase === 'error' && (
-              <>
+              <div aria-live="polite">
                 <ReadingSection>
                   <ReadingLabel>Your reading</ReadingLabel>
                   <Response>
@@ -337,19 +341,25 @@ export function DrawPage() {
                   </Response>
                 </ReadingSection>
                 <RetryButton onClick={handleDrawAgain}>Try again</RetryButton>
-              </>
+              </div>
             )}
 
             {isReadingVisible && readingPhase !== 'error' && displayText && (
               <>
                 <ReadingSection>
                   <ReadingLabel>Your reading</ReadingLabel>
-                  <Response>
+                  {/* Visible streaming text — no live region so words aren't announced one by one */}
+                  <Response aria-hidden="true">
                     {displayText.split(/\n\n+/).map((para, i) => (
                       <p key={i}>{para}</p>
                     ))}
                   </Response>
                 </ReadingSection>
+
+                {/* Hidden live region — announced only once streaming is complete */}
+                <ScreenReaderOnly aria-live="polite" aria-atomic="true">
+                  {readingPhase === 'done' ? displayText : ''}
+                </ScreenReaderOnly>
 
                 {readingPhase === 'done' && !followUpCapReached && (
                   <FollowUpSection as="form" onSubmit={handleFollowUp}>

@@ -200,6 +200,18 @@ export const ReadingLabel = styled.p`
   color: var(--ll-label, #7c3aed);
 `
 
+export const ScreenReaderOnly = styled.span`
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+`
+
 export const Response = styled.section`
   padding: 1.25rem;
   background: color-mix(in srgb, var(--ll-primary, #111) 5%, white);
