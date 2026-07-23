@@ -283,7 +283,7 @@ export function DrawPage() {
         />
       )}
 
-      {mode === 'intense' && !drawnCards.length && (
+      {mode === 'intense' && (
         <IntenseDraw
           key={sessionKey}
           preDrawnCards={preDrawnCards}

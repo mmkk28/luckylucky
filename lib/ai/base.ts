@@ -8,4 +8,10 @@ export abstract class BaseAIClient {
   async *generateStream(prompt: string): AsyncGenerator<string> {
     yield await this.generate(prompt)
   }
+
+  // Override in subclasses to add a second-model guardrail check.
+  // Default passes everything through so non-Gemini clients work without changes.
+  async validate(_reading: string, _declineLine?: string): Promise<boolean> {
+    return true
+  }
 }
