@@ -52,16 +52,12 @@ export function DrawPage() {
 
   const cardCount = mode === 'intense' ? 3 : 1
 
-  // Pre-drawn cards — stable until shuffle or draw-again
   const [preDrawnCards, setPreDrawnCards] = useState<DrawnCard[]>(
     () => drawCards(deck, cardCount)
   )
-  // Ref so the SSE effect always reads the latest cards without re-subscribing
   const preDrawnRef = useRef(preDrawnCards)
 
-  // sessionKey drives SSE restarts (shuffle or draw-again)
   const [sessionKey, setSessionKey] = useState(0)
-
   const [breatheDone, setBreatheDone] = useState(false)
   const [drawnCards, setDrawnCards] = useState<DrawnCard[]>([])
 
@@ -69,13 +65,14 @@ export function DrawPage() {
   const [readingPhase, setReadingPhase] = useState<ReadingPhase>('pending')
   const [typewriterText, setTypewriterText] = useState('')
 
+  const [sessionToken, setSessionToken] = useState<string | null>(null)
   const [followUpHistory, setFollowUpHistory] = useState<FollowUp[]>([])
   const [followUpInput, setFollowUpInput] = useState('')
   const [followUpStatus, setFollowUpStatus] = useState<FollowUpStatus>('idle')
+  const [followUpCapReached, setFollowUpCapReached] = useState(false)
 
   const abortRef = useRef<AbortController | null>(null)
 
-  // Fire SSE generation at mount (and on shuffle / draw-again)
   useEffect(() => {
     if (!persona || !question) return
 
@@ -85,6 +82,7 @@ export function DrawPage() {
 
     setReadingText('')
     setReadingPhase('pending')
+    setSessionToken(null)
 
     const cards = preDrawnRef.current
 
@@ -130,7 +128,12 @@ export function DrawPage() {
             }
             if (raw === '[ERROR]') throw new Error('stream error')
             try {
-              setReadingText((prev) => prev + JSON.parse(raw))
+              const parsed = JSON.parse(raw)
+              if (parsed && typeof parsed === 'object' && '_tok' in parsed) {
+                setSessionToken(parsed._tok as string)
+              } else {
+                setReadingText((prev) => prev + String(parsed))
+              }
             } catch {
               // malformed chunk — skip
             }
@@ -140,7 +143,6 @@ export function DrawPage() {
         setReadingPhase('done')
       } catch (err) {
         if ((err as Error).name === 'AbortError') return
-        // SSE failed — fall back to regular POST
         try {
           const res = await fetch('/api/reading', {
             method: 'POST',
@@ -156,6 +158,7 @@ export function DrawPage() {
           if (!res.ok) throw new Error(`${res.status}`)
           const data = await res.json()
           setReadingText(data.reading)
+          setSessionToken(data.token ?? null)
           setReadingPhase('typewriter')
         } catch (fallbackErr) {
           if ((fallbackErr as Error).name === 'AbortError') return
@@ -168,7 +171,6 @@ export function DrawPage() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sessionKey])
 
-  // Typewriter animation for fallback path
   useEffect(() => {
     if (readingPhase !== 'typewriter' || !readingText) return
 
@@ -221,7 +223,7 @@ export function DrawPage() {
 
   async function handleFollowUp(e: React.FormEvent) {
     e.preventDefault()
-    if (!followUpInput.trim()) return
+    if (!followUpInput.trim() || !sessionToken) return
 
     const newHistory: FollowUp[] = [
       ...followUpHistory,
@@ -240,12 +242,24 @@ export function DrawPage() {
           categoryId,
           cardsDrawn: drawnCards,
           followUpHistory: newHistory,
+          token: sessionToken,
         }),
       })
       if (!res.ok) throw new Error(`${res.status}`)
       const data = await res.json()
+
+      if (data.capReached) {
+        setReadingText(data.reading)
+        setReadingPhase('done')
+        setFollowUpCapReached(true)
+        setFollowUpInput('')
+        setFollowUpStatus('done')
+        return
+      }
+
       setFollowUpHistory(newHistory)
       setReadingText(data.reading)
+      setSessionToken(data.token ?? null)
       setReadingPhase('done')
       setFollowUpInput('')
       setFollowUpStatus('done')
@@ -263,14 +277,14 @@ export function DrawPage() {
     setReadingText('')
     setReadingPhase('pending')
     setTypewriterText('')
+    setSessionToken(null)
     setFollowUpHistory([])
     setFollowUpInput('')
     setFollowUpStatus('idle')
+    setFollowUpCapReached(false)
   }
 
-  const displayText =
-    readingPhase === 'typewriter' ? typewriterText : readingText
-
+  const displayText = readingPhase === 'typewriter' ? typewriterText : readingText
   const isReadingVisible = readingPhase !== 'pending' || readingText.length > 0
 
   return (
@@ -295,9 +309,7 @@ export function DrawPage() {
       {drawnCards.length > 0 && (
         <>
           {readingPhase === 'done' && (
-            <Button onClick={handleDrawAgain}>
-              Draw again
-            </Button>
+            <Button onClick={handleDrawAgain}>Draw again</Button>
           )}
 
           {drawnCards.length === 1 && (
@@ -324,9 +336,7 @@ export function DrawPage() {
                     <ErrorLine>{getErrorLine()}</ErrorLine>
                   </Response>
                 </ReadingSection>
-                <RetryButton onClick={handleDrawAgain}>
-                  Try again
-                </RetryButton>
+                <RetryButton onClick={handleDrawAgain}>Try again</RetryButton>
               </>
             )}
 
@@ -341,7 +351,7 @@ export function DrawPage() {
                   </Response>
                 </ReadingSection>
 
-                {readingPhase === 'done' && (
+                {readingPhase === 'done' && !followUpCapReached && (
                   <FollowUpSection as="form" onSubmit={handleFollowUp}>
                     <FollowUpLabel>Want to know more? Ask a follow-up.</FollowUpLabel>
                     <Input
@@ -353,7 +363,7 @@ export function DrawPage() {
                     />
                     <Button
                       type="submit"
-                      disabled={followUpStatus === 'loading' || !followUpInput.trim()}
+                      disabled={followUpStatus === 'loading' || !followUpInput.trim() || !sessionToken}
                     >
                       {followUpStatus === 'loading' ? 'Reading…' : 'Show more'}
                     </Button>
