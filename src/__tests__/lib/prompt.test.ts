@@ -25,6 +25,7 @@ const persona: Persona = {
     ambientAnimations: [],
     avatarUrl: '',
     backgroundUrl: '',
+    cardFilter: 'none',
   },
 }
 

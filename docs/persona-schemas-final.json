@@ -32,7 +32,8 @@
       "animationPace": "slow-deliberate",
       "ambientAnimations": ["candle-flicker", "floating-dust", "slow-drifting-mist"],
       "avatarUrl": "https://storage.googleapis.com/fortune-teller-assets/personas/mystic-avatar.png",
-      "backgroundUrl": "https://storage.googleapis.com/fortune-teller-assets/personas/mystic-bg.png"
+      "backgroundUrl": "https://storage.googleapis.com/fortune-teller-assets/personas/mystic-bg.png",
+      "cardFilter": "sepia(0.25) saturate(1.15) brightness(0.95)"
     }
   },
   {
@@ -68,7 +69,8 @@
       "animationPace": "fast-unpredictable",
       "ambientAnimations": ["rgb-glitch", "crt-flicker", "neon-pulse", "graffiti-animation"],
       "avatarUrl": "https://storage.googleapis.com/fortune-teller-assets/personas/trickster-avatar.png",
-      "backgroundUrl": "https://storage.googleapis.com/fortune-teller-assets/personas/trickster-bg.png"
+      "backgroundUrl": "https://storage.googleapis.com/fortune-teller-assets/personas/trickster-bg.png",
+      "cardFilter": "contrast(1.15) brightness(0.85) saturate(0.75)"
     }
   },
   {
@@ -104,7 +106,8 @@
       "animationPace": "brisk",
       "ambientAnimations": ["tea-steam", "warm-light-flicker", "gentle-dust-particles"],
       "avatarUrl": "https://storage.googleapis.com/fortune-teller-assets/personas/auntie-avatar.png",
-      "backgroundUrl": "https://storage.googleapis.com/fortune-teller-assets/personas/auntie-bg.png"
+      "backgroundUrl": "https://storage.googleapis.com/fortune-teller-assets/personas/auntie-bg.png",
+      "cardFilter": "sepia(0.15) saturate(1.2) brightness(1.02)"
     }
   },
   {
@@ -140,7 +143,8 @@
       "animationPace": "hard-cuts",
       "ambientAnimations": ["rain-on-windows", "cigarette-smoke", "slow-moving-blind-shadows", "desk-lamp-flicker"],
       "avatarUrl": "https://storage.googleapis.com/fortune-teller-assets/personas/detective-avatar.png",
-      "backgroundUrl": "https://storage.googleapis.com/fortune-teller-assets/personas/detective-bg.png"
+      "backgroundUrl": "https://storage.googleapis.com/fortune-teller-assets/personas/detective-bg.png",
+      "cardFilter": "grayscale(0.65) contrast(1.25) brightness(0.88)"
     }
   }
 ]

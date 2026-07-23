@@ -26,6 +26,7 @@ const mockPersonas: Persona[] = [
       ambientAnimations: [],
       avatarUrl: 'https://example.com/mystic-avatar.png',
       backgroundUrl: 'https://example.com/mystic-bg.png',
+      cardFilter: 'none',
     },
   },
   {
@@ -49,6 +50,7 @@ const mockPersonas: Persona[] = [
       ambientAnimations: [],
       avatarUrl: 'https://example.com/trickster-avatar.png',
       backgroundUrl: 'https://example.com/trickster-bg.png',
+      cardFilter: 'none',
     },
   },
 ]

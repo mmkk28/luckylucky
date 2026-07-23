@@ -7,6 +7,7 @@ export type ThemeTokens = {
   ambientAnimations: string[]
   avatarUrl: string
   backgroundUrl: string
+  cardFilter: string
 }
 
 export type Persona = {

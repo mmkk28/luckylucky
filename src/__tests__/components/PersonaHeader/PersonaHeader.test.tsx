@@ -24,6 +24,7 @@ const mockPersona: Persona = {
     ambientAnimations: [],
     avatarUrl: 'https://example.com/mystic-avatar.png',
     backgroundUrl: 'https://example.com/mystic-bg.png',
+    cardFilter: 'none',
   },
 }
 
