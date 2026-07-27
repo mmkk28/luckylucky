@@ -17,8 +17,9 @@ const neutralTheme = css`
 const GCS = 'https://storage.googleapis.com/fortune-teller-assets/landing'
 
 const LogoLink = styled(Link)`
-  display: block;
-  margin-bottom: 0.5rem;
+  display: flex;
+  justify-content: center;
+  margin-bottom: 1rem;
 
   &:focus-visible {
     outline: 3px solid var(--ll-primary, #111);
@@ -28,7 +29,8 @@ const LogoLink = styled(Link)`
 `
 
 const LogoImage = styled.img`
-  max-width: 200px;
+  max-width: 320px;
+  width: 100%;
   height: auto;
   display: block;
 `
