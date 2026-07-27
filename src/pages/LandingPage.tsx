@@ -1,13 +1,22 @@
 import { Link } from 'react-router-dom'
 import styled from '@emotion/styled'
 
+const GCS = 'https://storage.googleapis.com/fortune-teller-assets/landing'
+
 const Hero = styled.div`
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 1.5rem;
-  padding: 1.5rem 0 0.5rem;
+  padding: 0.5rem 0;
   text-align: center;
+`
+
+const Logo = styled.img`
+  max-width: 440px;
+  width: 100%;
+  height: auto;
+  display: block;
 `
 
 const Tagline = styled.p`
@@ -62,6 +71,7 @@ const AboutLink = styled(Link)`
 export function LandingPage() {
   return (
     <Hero>
+      <Logo src={`${GCS}/logo.png`} alt="Lucky Lucky" />
       <Tagline>The cards have been waiting.</Tagline>
       <StartButton to="/read">Start reading</StartButton>
       <AboutLink to="/about">About Me →</AboutLink>

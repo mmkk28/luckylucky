@@ -22,18 +22,30 @@ const BackButton = styled(Link)`
   }
 `
 
+const ProfileRow = styled.div`
+  display: flex;
+  gap: 1.25rem;
+  align-items: flex-start;
+`
+
 const Avatar = styled.img`
   width: 96px;
   height: 96px;
   border-radius: 50%;
   object-fit: cover;
-  display: block;
-  margin: 0 auto 1rem;
+  flex-shrink: 0;
   border: 3px solid var(--ll-accent, #D7AAA5);
 `
 
+const ProfileDetails = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-width: 0;
+`
+
 const Name = styled.h2`
-  margin: 0 0 1rem;
+  margin: 0;
   font-size: 1.4rem;
   color: var(--ll-primary, #111);
 `
@@ -43,7 +55,7 @@ const Bio = styled.p`
   line-height: 1.75;
   color: var(--ll-primary, #333);
   opacity: 0.85;
-  margin: 0 0 1.5rem;
+  margin: 0;
 `
 
 const Links = styled.div`
@@ -76,37 +88,38 @@ export function AboutPage() {
     <div>
       <BackButton to="/">← Back</BackButton>
 
-      <Avatar
-        src="https://storage.googleapis.com/fortune-teller-assets/landing/my-avatar.png"
-        alt="Mai"
-      />
-
-      <Name>Mai</Name>
-
-      <Bio>
-        I used to be a dietitian — now I build software. The jump felt huge at the time, but it
-        turns out debugging a production incident and figuring out why a patient's labs don't add up
-        scratch the same itch: dig in, trace it back, find the actual cause. These days I'm a
-        full-stack engineer working in TypeScript and Node.js, and outside of work I'm almost always
-        building something small and slightly too ambitious, like this one.
-      </Bio>
-
-      <Links>
-        <ExternalLink
-          href="https://github.com/mmkk28"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          GitHub
-        </ExternalLink>
-        <ExternalLink
-          href="https://www.linkedin.com/in/kanokornkijkamhaeng28"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          LinkedIn
-        </ExternalLink>
-      </Links>
+      <ProfileRow>
+        <Avatar
+          src="https://storage.googleapis.com/fortune-teller-assets/landing/my-avatar.png"
+          alt="Mai"
+        />
+        <ProfileDetails>
+          <Name>Mai</Name>
+          <Bio>
+            I used to be a dietitian — now I build software. The jump felt huge at the time, but it
+            turns out debugging a production incident and figuring out why a patient's labs don't add up
+            scratch the same itch: dig in, trace it back, find the actual cause. These days I'm a
+            full-stack engineer working in TypeScript and Node.js, and outside of work I'm almost always
+            building something small and slightly too ambitious, like this one.
+          </Bio>
+          <Links>
+            <ExternalLink
+              href="https://github.com/mmkk28"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              GitHub
+            </ExternalLink>
+            <ExternalLink
+              href="https://www.linkedin.com/in/kanokornkijkamhaeng28"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              LinkedIn
+            </ExternalLink>
+          </Links>
+        </ProfileDetails>
+      </ProfileRow>
     </div>
   )
 }
