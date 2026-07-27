@@ -61,8 +61,8 @@ export function Layout() {
         {persona && <PersonaHeader persona={persona} />}
 
         <Outlet />
-        <Footer />
       </Wrapper>
+      <Footer />
     </>
   )
 }
