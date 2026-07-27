@@ -12,7 +12,7 @@ export function PersonaPickerPage() {
   return (
     <>
       <Subtitle>Choose your reader</Subtitle>
-      <PersonaPicker personas={personas} onSelect={(id) => navigate(`/${id}`)} />
+      <PersonaPicker personas={personas} onSelect={(id) => navigate(`/read/${id}`)} />
     </>
   )
 }

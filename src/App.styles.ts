@@ -59,12 +59,14 @@ export const ContrastToggleTrack = styled.button<{ active: boolean }>`
   }
 `
 
-export const PageBackground = styled.div<{ url?: string }>`
+export const PageBackground = styled.div<{ url?: string; color?: string }>`
   position: fixed;
   inset: 0;
   z-index: -1;
-  background: ${({ url }) =>
-    url ? `#f8f5f0 url(${url}) center / cover no-repeat` : '#f8f5f0'};
+  background: ${({ url, color }) => {
+    const base = color ?? '#f8f5f0'
+    return url ? `${base} url(${url}) center / cover no-repeat` : base
+  }};
   transition: background 0.4s ease;
 `
 

@@ -3,6 +3,7 @@ import { Global, css } from '@emotion/react'
 import personasData from '../../../docs/persona-schemas-final.json'
 import type { Persona } from '../../../lib/personas/types.js'
 import { PersonaHeader } from '../PersonaHeader/PersonaHeader'
+import { Footer } from '../Footer/Footer'
 import { useHighContrast } from '../../hooks/useHighContrast'
 import {
   PageBackground,
@@ -60,6 +61,7 @@ export function Layout() {
         {persona && <PersonaHeader persona={persona} />}
 
         <Outlet />
+        <Footer />
       </Wrapper>
     </>
   )
