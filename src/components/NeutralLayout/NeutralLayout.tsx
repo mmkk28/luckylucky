@@ -21,8 +21,8 @@ export function NeutralLayout() {
       <Wrapper>
         <Title>Lucky Lucky</Title>
         <Outlet />
-        <Footer />
       </Wrapper>
+      <Footer />
     </>
   )
 }
