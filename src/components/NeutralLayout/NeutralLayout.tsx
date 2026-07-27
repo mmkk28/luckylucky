@@ -1,7 +1,8 @@
-import { Outlet } from 'react-router-dom'
+import { Outlet, Link } from 'react-router-dom'
 import { Global, css } from '@emotion/react'
+import styled from '@emotion/styled'
 import { Footer } from '../Footer/Footer'
-import { PageBackground, Wrapper, Title } from '../../App.styles'
+import { PageBackground, Wrapper } from '../../App.styles'
 
 const neutralTheme = css`
   :root {
@@ -13,13 +14,34 @@ const neutralTheme = css`
   }
 `
 
+const GCS = 'https://storage.googleapis.com/fortune-teller-assets/landing'
+
+const LogoLink = styled(Link)`
+  display: block;
+  margin-bottom: 0.5rem;
+
+  &:focus-visible {
+    outline: 3px solid var(--ll-primary, #111);
+    outline-offset: 4px;
+    border-radius: 4px;
+  }
+`
+
+const LogoImage = styled.img`
+  max-width: 200px;
+  height: auto;
+  display: block;
+`
+
 export function NeutralLayout() {
   return (
     <>
       <Global styles={neutralTheme} />
-      <PageBackground color="#8DAA7B" />
+      <PageBackground url={`${GCS}/landing-bg.png`} color="#8DAA7B" />
       <Wrapper>
-        <Title>Lucky Lucky</Title>
+        <LogoLink to="/">
+          <LogoImage src={`${GCS}/logo.png`} alt="Lucky Lucky" />
+        </LogoLink>
         <Outlet />
       </Wrapper>
       <Footer />

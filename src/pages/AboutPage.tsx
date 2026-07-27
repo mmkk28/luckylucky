@@ -22,19 +22,14 @@ const BackButton = styled(Link)`
   }
 `
 
-const PhotoPlaceholder = styled.div`
+const Avatar = styled.img`
   width: 96px;
   height: 96px;
   border-radius: 50%;
-  background: var(--ll-accent, #D7AAA5);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 2rem;
-  font-weight: 700;
-  color: #fff;
+  object-fit: cover;
+  display: block;
   margin: 0 auto 1rem;
-  flex-shrink: 0;
+  border: 3px solid var(--ll-accent, #D7AAA5);
 `
 
 const Name = styled.h2`
@@ -81,7 +76,10 @@ export function AboutPage() {
     <div>
       <BackButton to="/">← Back</BackButton>
 
-      <PhotoPlaceholder aria-hidden="true">M</PhotoPlaceholder>
+      <Avatar
+        src="https://storage.googleapis.com/fortune-teller-assets/landing/my-avatar.png"
+        alt="Mai"
+      />
 
       <Name>Mai</Name>
 
