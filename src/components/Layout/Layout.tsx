@@ -40,7 +40,10 @@ export function Layout() {
   return (
     <>
       <Global styles={themeCSS} />
-      <PageBackground url={theme?.backgroundUrl} />
+      <PageBackground
+        url={theme?.backgroundUrl ?? 'https://storage.googleapis.com/fortune-teller-assets/landing/landing-bg.png'}
+        color={theme ? '#f8f5f0' : '#8DAA7B'}
+      />
       <Wrapper>
         <TopBar>
           <ContrastToggleWrapper>
