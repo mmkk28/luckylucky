@@ -1,25 +1,14 @@
 import { useRef } from 'react'
 import styled from '@emotion/styled'
-import { keyframes } from '@emotion/react'
+import { keyframes, css } from '@emotion/react'
+import { CARD_BACK_URL } from '../../../lib/cards/deck.js'
 
 const holoSweep = keyframes`
   0%   { background-position: 200% 50%; }
   100% { background-position: -200% 50%; }
 `
 
-const HoloWrapper = styled.div<{ cardWidth: number; cardHeight: number }>`
-  position: relative;
-  width: ${({ cardWidth }) => cardWidth}px;
-  height: ${({ cardHeight }) => cardHeight}px;
-  border-radius: 8px;
-  transform-style: preserve-3d;
-  transform: perspective(800px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
-  transition: transform 0.12s ease, box-shadow 0.2s ease;
-
-  &:hover {
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
-  }
-
+const holoOverlays = css`
   &::before {
     content: '';
     position: absolute;
@@ -64,21 +53,60 @@ const HoloWrapper = styled.div<{ cardWidth: number; cardHeight: number }>`
     pointer-events: none;
     z-index: 2;
   }
-
-  &:hover::before { opacity: 1; }
-  &:hover::after  { opacity: 1; }
 `
 
-const CardImage = styled.img<{ reversed: boolean; cardWidth: number; cardHeight: number }>`
-  display: block;
+const CardScene = styled.div<{ cardWidth: number; cardHeight: number }>`
+  position: relative;
   width: ${({ cardWidth }) => cardWidth}px;
   height: ${({ cardHeight }) => cardHeight}px;
-  object-fit: cover;
+  transform-style: preserve-3d;
+  cursor: pointer;
+
+  &:hover > div::before { opacity: 1; }
+  &:hover > div::after  { opacity: 1; }
+`
+
+const CardFront = styled.div<{ reversed: boolean; cardWidth: number; cardHeight: number }>`
+  position: absolute;
+  inset: 0;
   border-radius: 8px;
-  border: ${({ cardWidth }) => (cardWidth > 100 ? '3px' : '2px')} solid white;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
-  transform: ${({ reversed }) => (reversed ? 'rotate(180deg)' : 'none')};
-  filter: var(--ll-card-filter, none);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  overflow: hidden;
+  ${holoOverlays}
+
+  img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border: ${({ cardWidth }) => (cardWidth > 100 ? '3px' : '2px')} solid white;
+    border-radius: 8px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+    transform: ${({ reversed }) => (reversed ? 'rotate(180deg)' : 'none')};
+    filter: var(--ll-card-filter, none);
+  }
+`
+
+const CardBack = styled.div<{ cardWidth: number }>`
+  position: absolute;
+  inset: 0;
+  border-radius: 8px;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  transform: rotateY(180deg);
+  overflow: hidden;
+  ${holoOverlays}
+
+  img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border: ${({ cardWidth }) => (cardWidth > 100 ? '3px' : '2px')} solid white;
+    border-radius: 8px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+  }
 `
 
 interface HoloCardProps {
@@ -90,40 +118,62 @@ interface HoloCardProps {
 }
 
 export function HoloCard({ src, alt, reversed = false, width = 120, height = 210 }: HoloCardProps) {
-  const wrapperRef = useRef<HTMLDivElement>(null)
+  const sceneRef = useRef<HTMLDivElement>(null)
+  const tiltRef = useRef({ rx: 0, ry: 0 })
+  const flippedRef = useRef(false)
+
+  function applyTransform(transitionMs: number) {
+    const element = sceneRef.current
+    if (!element) return
+    const { rx, ry } = tiltRef.current
+    const flipAngle = flippedRef.current ? 180 : 0
+    element.style.transition = `transform ${transitionMs}ms ease, box-shadow 0.2s ease`
+    element.style.transform = `perspective(800px) rotateX(${rx}deg) rotateY(${flipAngle + ry}deg)`
+    element.style.boxShadow = (rx !== 0 || ry !== 0)
+      ? '0 12px 40px rgba(0, 0, 0, 0.4)'
+      : '0 4px 16px rgba(0, 0, 0, 0.25)'
+  }
 
   function handleMouseMove(e: React.MouseEvent<HTMLDivElement>) {
-    const element = wrapperRef.current
+    const element = sceneRef.current
     if (!element) return
     const rect = element.getBoundingClientRect()
-    const rotateX = ((e.clientY - rect.top - rect.height / 2) / rect.height) * -20
-    const rotateY = ((e.clientX - rect.left - rect.width / 2) / rect.width) * 20
-    element.style.setProperty('--rx', `${rotateX}deg`)
-    element.style.setProperty('--ry', `${rotateY}deg`)
+    tiltRef.current = {
+      rx: ((e.clientY - rect.top - rect.height / 2) / rect.height) * -20,
+      ry: ((e.clientX - rect.left - rect.width / 2) / rect.width) * 20,
+    }
+    applyTransform(80)
   }
 
   function handleMouseLeave() {
-    const element = wrapperRef.current
-    if (!element) return
-    element.style.setProperty('--rx', '0deg')
-    element.style.setProperty('--ry', '0deg')
+    tiltRef.current = { rx: 0, ry: 0 }
+    applyTransform(250)
+  }
+
+  function handleClick() {
+    flippedRef.current = !flippedRef.current
+    applyTransform(500)
   }
 
   return (
-    <HoloWrapper
-      ref={wrapperRef}
+    <CardScene
+      ref={sceneRef}
       cardWidth={width}
       cardHeight={height}
+      onClick={handleClick}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
+      role="button"
+      aria-label={`${alt} — click to flip`}
+      tabIndex={0}
+      onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && handleClick()}
     >
-      <CardImage
-        src={src}
-        alt={alt}
-        reversed={reversed}
-        cardWidth={width}
-        cardHeight={height}
-      />
-    </HoloWrapper>
+      <CardFront reversed={reversed} cardWidth={width} cardHeight={height}>
+        <img src={src} alt={alt} />
+      </CardFront>
+      <CardBack cardWidth={width}>
+        <img src={CARD_BACK_URL} alt="Card back" />
+      </CardBack>
+    </CardScene>
   )
 }
