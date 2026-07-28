@@ -74,7 +74,7 @@ export function LandingPage() {
       <Logo src={`${GCS}/logo.png`} alt="Lucky Lucky" />
       <Tagline>The cards have been waiting.</Tagline>
       <StartButton to="/read">Start reading</StartButton>
-      <AboutLink to="/about">About Me →</AboutLink>
+      <AboutLink to="/about">Behind Lucky Lucky →</AboutLink>
     </Hero>
   )
 }

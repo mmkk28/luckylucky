@@ -39,6 +39,16 @@ const Avatar = styled.img`
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12);
 `
 
+const PageTitle = styled.h1`
+  margin: 0 0 0.5rem;
+  font-size: 1.1rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--ll-primary, #111);
+  opacity: 0.5;
+`
+
 const Name = styled.h2`
   margin: 0;
   font-size: 1.75rem;
@@ -132,6 +142,7 @@ export function AboutPage() {
         />
 
         <div>
+          <PageTitle>Behind Lucky Lucky</PageTitle>
           <Name>Mai</Name>
           <TagLine>Full-stack engineer</TagLine>
         </div>
