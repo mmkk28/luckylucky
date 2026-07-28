@@ -11,7 +11,7 @@ const personas = personasData as Persona[]
 const categories = categoriesData as Category[]
 
 function getRandomQuestionIndex(): number {
-  const pool = categories.flatMap((c) => c.questions ?? [])
+  const pool = categories.flatMap((category) => category.questions ?? [])
   return Math.floor(Math.random() * pool.length)
 }
 
@@ -19,16 +19,16 @@ export function CategoryPickerPage() {
   const { personaId } = useParams()
   const navigate = useNavigateHC()
 
-  if (!personas.find((p) => p.id === personaId)) {
+  if (!personas.find((persona) => persona.id === personaId)) {
     return <Navigate to="/" replace />
   }
 
   function handleSelect(categoryId: string) {
-    const cat = categories.find((c) => c.id === categoryId)
-    if (cat?.surpriseMe) {
-      navigate(`/${personaId}/surprise-me/${getRandomQuestionIndex()}`)
+    const selectedCategory = categories.find((category) => category.id === categoryId)
+    if (selectedCategory?.surpriseMe) {
+      navigate(`/read/${personaId}/surprise-me/${getRandomQuestionIndex()}`)
     } else {
-      navigate(`/${personaId}/${categoryId}`)
+      navigate(`/read/${personaId}/${categoryId}`)
     }
   }
 

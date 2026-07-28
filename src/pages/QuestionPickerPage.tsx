@@ -18,10 +18,10 @@ export function QuestionPickerPage() {
   const category = categories.find((c) => c.id === categoryId)
 
   if (!persona) return <Navigate to="/" replace />
-  if (!category || category.surpriseMe) return <Navigate to={`/${personaId}`} replace />
+  if (!category || category.surpriseMe) return <Navigate to={`/read/${personaId}`} replace />
 
   function handleSelect(questionIndex: number) {
-    navigate(`/${personaId}/${categoryId}/${questionIndex}`)
+    navigate(`/read/${personaId}/${categoryId}/${questionIndex}`)
   }
 
   return (

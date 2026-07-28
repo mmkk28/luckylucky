@@ -3,6 +3,7 @@ import { Global, css } from '@emotion/react'
 import personasData from '../../../docs/persona-schemas-final.json'
 import type { Persona } from '../../../lib/personas/types.js'
 import { PersonaHeader } from '../PersonaHeader/PersonaHeader'
+import { Footer } from '../Footer/Footer'
 import { useHighContrast } from '../../hooks/useHighContrast'
 import {
   PageBackground,
@@ -39,7 +40,10 @@ export function Layout() {
   return (
     <>
       <Global styles={themeCSS} />
-      <PageBackground url={theme?.backgroundUrl} />
+      <PageBackground
+        url={theme?.backgroundUrl ?? 'https://storage.googleapis.com/fortune-teller-assets/landing/landing-bg.png'}
+        color={theme ? '#f8f5f0' : '#8DAA7B'}
+      />
       <Wrapper>
         <TopBar>
           <ContrastToggleWrapper>
@@ -61,6 +65,7 @@ export function Layout() {
 
         <Outlet />
       </Wrapper>
+      <Footer />
     </>
   )
 }

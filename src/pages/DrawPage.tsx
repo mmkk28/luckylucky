@@ -205,7 +205,7 @@ export function DrawPage() {
   }, [readingPhase, readingText])
 
   if (!persona || !question || (mode !== 'quick' && mode !== 'intense')) {
-    return <Navigate to={`/${personaId}`} replace />
+    return <Navigate to={`/read/${personaId}`} replace />
   }
 
   function getErrorLine() {

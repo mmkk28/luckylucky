@@ -28,12 +28,12 @@ export function ModePickerPage() {
   const question = categoryId ? resolveQuestion(categoryId, idx) : null
 
   if (!persona) return <Navigate to="/" replace />
-  if (!question) return <Navigate to={`/${personaId}`} replace />
+  if (!question) return <Navigate to={`/read/${personaId}`} replace />
 
   return (
     <>
       <Subtitle>How deep would you like to go?</Subtitle>
-      <ModePicker onSelect={(mode) => navigate(`/${personaId}/${categoryId}/${questionIndex}/${mode}`)} />
+      <ModePicker onSelect={(mode) => navigate(`/read/${personaId}/${categoryId}/${questionIndex}/${mode}`)} />
     </>
   )
 }
