@@ -70,6 +70,8 @@ const CardFront = styled.div<{ reversed: boolean; cardWidth: number; cardHeight:
   position: absolute;
   inset: 0;
   border-radius: 8px;
+  border: ${({ cardWidth }) => (cardWidth > 100 ? '3px' : '2px')} solid white;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
   overflow: hidden;
@@ -80,9 +82,6 @@ const CardFront = styled.div<{ reversed: boolean; cardWidth: number; cardHeight:
     width: 100%;
     height: 100%;
     object-fit: cover;
-    border: ${({ cardWidth }) => (cardWidth > 100 ? '3px' : '2px')} solid white;
-    border-radius: 8px;
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
     transform: ${({ reversed }) => (reversed ? 'rotate(180deg)' : 'none')};
     filter: var(--ll-card-filter, none);
   }
@@ -92,6 +91,8 @@ const CardBack = styled.div<{ cardWidth: number }>`
   position: absolute;
   inset: 0;
   border-radius: 8px;
+  border: ${({ cardWidth }) => (cardWidth > 100 ? '3px' : '2px')} solid white;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
   transform: rotateY(180deg);
@@ -103,9 +104,6 @@ const CardBack = styled.div<{ cardWidth: number }>`
     width: 100%;
     height: 100%;
     object-fit: cover;
-    border: ${({ cardWidth }) => (cardWidth > 100 ? '3px' : '2px')} solid white;
-    border-radius: 8px;
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
   }
 `
 
