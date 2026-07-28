@@ -10,7 +10,8 @@ import { drawCards } from '../../lib/cards/draw.js'
 import type { FollowUp } from '../../lib/ai/prompt.js'
 import { QuickDraw } from '../components/QuickDraw/QuickDraw'
 import { IntenseDraw } from '../components/IntenseDraw/IntenseDraw'
-import { RevealWrapper, RevealImage, CardName } from '../components/QuickDraw/QuickDraw.styles'
+import { RevealWrapper, CardName } from '../components/QuickDraw/QuickDraw.styles'
+import { HoloCard } from '../components/HoloCard/HoloCard'
 import { cardImageUrl } from '../../lib/cards/deck.js'
 import {
   Subtitle,
@@ -320,10 +321,12 @@ export function DrawPage() {
 
           {drawnCards.length === 1 && (
             <RevealWrapper>
-              <RevealImage
+              <HoloCard
                 src={cardImageUrl(drawnCards[0].id)}
                 alt={drawnCards[0].name}
                 reversed={drawnCards[0].isReversed}
+                width={120}
+                height={210}
               />
               <CardName>
                 {drawnCards[0].name}{drawnCards[0].isReversed ? ' (Reversed)' : ''}
