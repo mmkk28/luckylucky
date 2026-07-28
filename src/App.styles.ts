@@ -1,4 +1,10 @@
 import styled from '@emotion/styled'
+import { keyframes } from '@emotion/react'
+
+const shimmer = keyframes`
+  0%   { background-position: 200% center; }
+  100% { background-position: -200% center; }
+`
 
 export const TopBar = styled.div`
   display: flex;
@@ -84,7 +90,24 @@ export const Wrapper = styled.main`
 
 export const Title = styled.h1`
   margin-bottom: 0.5rem;
-  color: var(--ll-primary, #111);
+  background: linear-gradient(
+    115deg,
+    var(--ll-primary, #111) 25%,
+    rgba(255, 255, 255, 0.9) 45%,
+    var(--ll-primary, #111) 55%,
+    var(--ll-primary, #111) 75%
+  );
+  background-size: 300% auto;
+  background-position: 100% center;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+
+  @media (prefers-reduced-motion: no-preference) {
+    &:hover {
+      animation: ${shimmer} 2s linear infinite;
+    }
+  }
 `
 
 export const Subtitle = styled.p`

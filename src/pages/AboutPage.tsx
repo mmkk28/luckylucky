@@ -39,13 +39,14 @@ const ProfileRow = styled.div`
 `
 
 const Avatar = styled.img`
-  width: 140px;
-  height: 140px;
+  width: 120px;
+  height: 120px;
   border-radius: 50%;
   object-fit: cover;
-  flex-shrink: 0;
+  display: block;
   border: 4px solid var(--ll-accent, #D7AAA5);
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12);
+  flex-shrink: 0;
 `
 
 const ProfileDetails = styled.div`
