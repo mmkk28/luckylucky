@@ -9,7 +9,7 @@ const BackButton = styled(Link)`
   color: var(--ll-primary, #333);
   opacity: 0.6;
   text-decoration: none;
-  margin-bottom: 2rem;
+  margin-bottom: 1.5rem;
 
   &:hover {
     opacity: 1;
@@ -22,12 +22,20 @@ const BackButton = styled(Link)`
   }
 `
 
-const ProfileSection = styled.div`
+const PageTitle = styled.h1`
+  margin: 0 0 1.5rem;
+  font-size: 1.1rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--ll-primary, #111);
+  opacity: 0.5;
+`
+
+const ProfileRow = styled.div`
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  gap: 1rem;
+  gap: 1.5rem;
+  align-items: flex-start;
 `
 
 const Avatar = styled.img`
@@ -35,18 +43,16 @@ const Avatar = styled.img`
   height: 140px;
   border-radius: 50%;
   object-fit: cover;
+  flex-shrink: 0;
   border: 4px solid var(--ll-accent, #D7AAA5);
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12);
 `
 
-const PageTitle = styled.h1`
-  margin: 0 0 0.5rem;
-  font-size: 1.1rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  color: var(--ll-primary, #111);
-  opacity: 0.5;
+const ProfileDetails = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-width: 0;
 `
 
 const Name = styled.h2`
@@ -71,23 +77,22 @@ const Divider = styled.hr`
   width: 40px;
   border: none;
   border-top: 2px solid var(--ll-accent, #D7AAA5);
-  margin: 0.25rem 0;
+  margin: 0;
+  align-self: flex-start;
 `
 
 const Bio = styled.p`
-  font-size: 0.97rem;
+  font-size: 0.95rem;
   line-height: 1.8;
   color: var(--ll-primary, #333);
   opacity: 0.85;
   margin: 0;
-  text-align: left;
 `
 
 const LinkRow = styled.div`
   display: flex;
   gap: 0.75rem;
-  justify-content: center;
-  margin-top: 0.5rem;
+  flex-wrap: wrap;
 `
 
 const ExternalLink = styled.a`
@@ -135,62 +140,60 @@ export function AboutPage() {
     <div>
       <BackButton to="/">← Back</BackButton>
 
-      <ProfileSection>
+      <PageTitle>Behind Lucky Lucky</PageTitle>
+
+      <ProfileRow>
         <Avatar
           src="https://storage.googleapis.com/fortune-teller-assets/landing/my-avatar.png"
           alt="Mai"
         />
 
-        <div>
-          <PageTitle>Behind Lucky Lucky</PageTitle>
+        <ProfileDetails>
           <Name>Mai</Name>
           <TagLine>Full-stack engineer</TagLine>
-        </div>
-
-        <Divider />
-
-        <Bio>
-          I enjoy building products that people genuinely enjoy using. I'm a Full Stack Software
-          Engineer based in the UK, currently working at Holiday Extras where I build production
-          software across React, TypeScript and Node.js. My work has gradually expanded from
-          frontend development into backend platform engineering, giving me experience across the
-          full software lifecycle.
-        </Bio>
-        <Bio>
-          Outside work, I love exploring ideas that combine thoughtful user experiences with modern
-          technologies such as AI, cloud infrastructure and accessibility. I enjoy understanding how
-          systems work, solving production problems and designing software that is easy to extend and
-          maintain.
-        </Bio>
-        <Bio>
-          Lucky Lucky started as a way to showcase my frontend skills, but quickly became an
-          opportunity to explore software architecture, AI integration and product design in much
-          greater depth.
-        </Bio>
-        <Bio>
-          When I'm not coding you'll usually find me learning something new, refining side projects
-          or thinking about how to make software feel just a little more enjoyable to use.
-        </Bio>
-
-        <LinkRow>
-          <ExternalLink
-            href="https://github.com/mmkk28"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <GitHubIcon />
-            GitHub
-          </ExternalLink>
-          <ExternalLink
-            href="https://www.linkedin.com/in/kanokornkijkamhaeng28"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <LinkedInIcon />
-            LinkedIn
-          </ExternalLink>
-        </LinkRow>
-      </ProfileSection>
+          <Divider />
+          <Bio>
+            I enjoy building products that people genuinely enjoy using. I'm a Full Stack Software
+            Engineer based in the UK, currently working at Holiday Extras where I build production
+            software across React, TypeScript and Node.js. My work has gradually expanded from
+            frontend development into backend platform engineering, giving me experience across the
+            full software lifecycle.
+          </Bio>
+          <Bio>
+            Outside work, I love exploring ideas that combine thoughtful user experiences with
+            modern technologies such as AI, cloud infrastructure and accessibility. I enjoy
+            understanding how systems work, solving production problems and designing software that
+            is easy to extend and maintain.
+          </Bio>
+          <Bio>
+            Lucky Lucky started as a way to showcase my frontend skills, but quickly became an
+            opportunity to explore software architecture, AI integration and product design in much
+            greater depth.
+          </Bio>
+          <Bio>
+            When I'm not coding you'll usually find me learning something new, refining side
+            projects or thinking about how to make software feel just a little more enjoyable to use.
+          </Bio>
+          <LinkRow>
+            <ExternalLink
+              href="https://github.com/mmkk28"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <GitHubIcon />
+              GitHub
+            </ExternalLink>
+            <ExternalLink
+              href="https://www.linkedin.com/in/kanokornkijkamhaeng28"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <LinkedInIcon />
+              LinkedIn
+            </ExternalLink>
+          </LinkRow>
+        </ProfileDetails>
+      </ProfileRow>
     </div>
   )
 }
