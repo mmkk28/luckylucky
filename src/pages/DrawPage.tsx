@@ -123,8 +123,6 @@ export function DrawPage() {
         const decoder = new TextDecoder()
         let buffer = ''
 
-        setReadingPhase('streaming')
-
         while (true) {
           const { done, value } = await reader.read()
           if (done) break
