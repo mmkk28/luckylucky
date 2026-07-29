@@ -12,9 +12,9 @@ import deckData from '../../docs/tarot-deck.json'
 import { QuickDraw } from '../components/QuickDraw/QuickDraw'
 import { IntenseDraw } from '../components/IntenseDraw/IntenseDraw'
 import { HoloCard } from '../components/HoloCard/HoloCard'
+import { ReadingLoader } from '../components/ReadingLoader/ReadingLoader'
 import { RevealWrapper, CardName } from '../components/QuickDraw/QuickDraw.styles'
 import {
-  Subtitle,
   Input,
   Button,
   ErrorLine,
@@ -376,9 +376,7 @@ export function DrawPage() {
           )}
 
           <div>
-            {!isReadingVisible && (
-              <Subtitle aria-live="polite">The cards are speaking…</Subtitle>
-            )}
+            {!isReadingVisible && <ReadingLoader />}
 
             {readingPhase === 'error' && (
               <div aria-live="polite">
