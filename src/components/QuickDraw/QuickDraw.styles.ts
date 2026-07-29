@@ -60,17 +60,6 @@ export const RevealWrapper = styled.div`
   animation: ${flipIn} 0.4s ease-out;
 `
 
-export const RevealImage = styled.img<{ reversed: boolean }>`
-  width: 120px;
-  height: 210px;
-  object-fit: cover;
-  border-radius: 8px;
-  border: 3px solid white;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
-  transform: ${({ reversed }) => (reversed ? 'rotate(180deg)' : 'none')};
-  filter: var(--ll-card-filter, none);
-`
-
 export const CardName = styled.p`
   font-size: 1rem;
   font-weight: 700;
@@ -120,5 +109,10 @@ export const ShuffleLink = styled.button`
   &:hover {
     background: var(--ll-primary, #333);
     color: var(--ll-light, #fff);
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--ll-primary, #111);
+    outline-offset: 2px;
   }
 `

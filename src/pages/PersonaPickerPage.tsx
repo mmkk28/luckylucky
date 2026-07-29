@@ -1,5 +1,5 @@
-import personasData from '../../docs/persona-schemas-final.json'
 import type { Persona } from '../../lib/personas/types.js'
+import personasData from '../../docs/persona-schemas-final.json'
 import { PersonaPicker } from '../components/PersonaPicker/PersonaPicker'
 import { Subtitle } from '../App.styles'
 import { useNavigateHC } from '../hooks/useNavigateHC'

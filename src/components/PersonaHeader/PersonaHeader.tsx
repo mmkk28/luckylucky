@@ -1,5 +1,5 @@
 import type { Persona } from '../../../lib/personas/types.js'
-import { Container, Avatar, Label, Name, Text } from './PersonaHeader.styles'
+import { Container, AvatarWrapper, Avatar, Label, Name, Text } from './PersonaHeader.styles'
 
 type Props = {
   persona: Persona
@@ -8,7 +8,9 @@ type Props = {
 export function PersonaHeader({ persona }: Props) {
   return (
     <Container>
-      <Avatar src={persona.themeTokens.avatarUrl} alt={persona.name} />
+      <AvatarWrapper>
+        <Avatar src={persona.themeTokens.avatarUrl} alt={persona.name} />
+      </AvatarWrapper>
       <Text>
         <Label>Reading with</Label>
         <Name>{persona.name}</Name>

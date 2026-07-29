@@ -1,17 +1,18 @@
 import { useState, useEffect, useRef } from 'react'
 import { useParams, Navigate } from 'react-router-dom'
-import personasData from '../../docs/persona-schemas-final.json'
-import categoriesData from '../../docs/categories.json'
-import deckData from '../../docs/tarot-deck.json'
 import type { Persona } from '../../lib/personas/types.js'
 import type { Category } from '../../lib/categories/types.js'
 import type { DrawnCard } from '../../lib/cards/draw.js'
-import { drawCards } from '../../lib/cards/draw.js'
 import type { FollowUp } from '../../lib/ai/prompt.js'
+import { drawCards } from '../../lib/cards/draw.js'
+import { cardImageUrl } from '../../lib/cards/deck.js'
+import personasData from '../../docs/persona-schemas-final.json'
+import categoriesData from '../../docs/categories.json'
+import deckData from '../../docs/tarot-deck.json'
 import { QuickDraw } from '../components/QuickDraw/QuickDraw'
 import { IntenseDraw } from '../components/IntenseDraw/IntenseDraw'
-import { RevealWrapper, RevealImage, CardName } from '../components/QuickDraw/QuickDraw.styles'
-import { cardImageUrl } from '../../lib/cards/deck.js'
+import { HoloCard } from '../components/HoloCard/HoloCard'
+import { RevealWrapper, CardName } from '../components/QuickDraw/QuickDraw.styles'
 import {
   Subtitle,
   Input,
@@ -25,6 +26,10 @@ import {
   FollowUpSection,
   FollowUpLabel,
   ScreenReaderOnly,
+  ExchangeHistory,
+  HistoryExchange,
+  HistoryQuestion,
+  HistoryAnswer,
 } from '../App.styles'
 
 type ReadingPhase = 'pending' | 'streaming' | 'done' | 'typewriter' | 'error'
@@ -73,8 +78,11 @@ export function DrawPage() {
   const [sessionToken, setSessionToken] = useState<string | null>(null)
   const [followUpHistory, setFollowUpHistory] = useState<FollowUp[]>([])
   const [followUpInput, setFollowUpInput] = useState('')
+  const [followUpInputError, setFollowUpInputError] = useState('')
   const [followUpStatus, setFollowUpStatus] = useState<FollowUpStatus>('idle')
   const [followUpCapReached, setFollowUpCapReached] = useState(false)
+  const [displayHistory, setDisplayHistory] = useState<{ question: string; reading: string }[]>([])
+  const lastFollowUpQuestionRef = useRef('')
 
   const abortRef = useRef<AbortController | null>(null)
 
@@ -225,9 +233,36 @@ export function DrawPage() {
     // No SSE restart — user still needs to draw
   }
 
+  function handleFollowUpChange(e: React.ChangeEvent<HTMLInputElement>) {
+    setFollowUpInput(e.target.value)
+    setFollowUpInputError('')
+  }
+
+  function validateFollowUpInput(value: string): string {
+    const trimmed = value.trim()
+    if (!trimmed) return 'Please enter a question.'
+    if (/<[a-z]/i.test(trimmed) || /javascript:/i.test(trimmed) || /on\w+\s*=/i.test(trimmed)) {
+      return 'Plain text only — no HTML or scripts.'
+    }
+    return ''
+  }
+
   async function handleFollowUp(e: React.FormEvent) {
     e.preventDefault()
-    if (!followUpInput.trim() || !sessionToken) return
+
+    const validationError = validateFollowUpInput(followUpInput)
+    if (validationError) {
+      setFollowUpInputError(validationError)
+      return
+    }
+    if (!sessionToken) return
+
+    setFollowUpInputError('')
+    const submittedQuestion = followUpInput.trim()
+    const historyQuestion = lastFollowUpQuestionRef.current === ''
+      ? (question?.text ?? '')
+      : lastFollowUpQuestionRef.current
+    const currentReading = readingText
 
     const newHistory: FollowUp[] = [
       ...followUpHistory,
@@ -241,7 +276,7 @@ export function DrawPage() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          question: followUpInput.trim(),
+          question: submittedQuestion,
           personaId,
           categoryId,
           cardsDrawn: drawnCards,
@@ -253,6 +288,8 @@ export function DrawPage() {
       const data = await res.json()
 
       if (data.capReached) {
+        setDisplayHistory(prev => [...prev, { question: historyQuestion, reading: currentReading }])
+        lastFollowUpQuestionRef.current = submittedQuestion
         setReadingText(data.reading)
         setReadingPhase('done')
         setFollowUpCapReached(true)
@@ -261,6 +298,8 @@ export function DrawPage() {
         return
       }
 
+      setDisplayHistory(prev => [...prev, { question: historyQuestion, reading: currentReading }])
+      lastFollowUpQuestionRef.current = submittedQuestion
       setFollowUpHistory(newHistory)
       setReadingText(data.reading)
       setSessionToken(data.token ?? null)
@@ -285,8 +324,11 @@ export function DrawPage() {
     setSessionToken(null)
     setFollowUpHistory([])
     setFollowUpInput('')
+    setFollowUpInputError('')
     setFollowUpStatus('idle')
     setFollowUpCapReached(false)
+    setDisplayHistory([])
+    lastFollowUpQuestionRef.current = ''
     setDrawKey((k) => k + 1)
   }
 
@@ -320,10 +362,12 @@ export function DrawPage() {
 
           {drawnCards.length === 1 && (
             <RevealWrapper>
-              <RevealImage
+              <HoloCard
                 src={cardImageUrl(drawnCards[0].id)}
                 alt={drawnCards[0].name}
                 reversed={drawnCards[0].isReversed}
+                width={120}
+                height={210}
               />
               <CardName>
                 {drawnCards[0].name}{drawnCards[0].isReversed ? ' (Reversed)' : ''}
@@ -350,6 +394,21 @@ export function DrawPage() {
 
             {isReadingVisible && readingPhase !== 'error' && displayText && (
               <>
+                {displayHistory.length > 0 && (
+                  <ExchangeHistory>
+                    {displayHistory.map((entry, index) => (
+                      <HistoryExchange key={index}>
+                        <HistoryQuestion>"{entry.question}"</HistoryQuestion>
+                        <HistoryAnswer>
+                          {entry.reading.split(/\n\n+/).map((paragraph, paragraphIndex) => (
+                            <p key={paragraphIndex}>{paragraph}</p>
+                          ))}
+                        </HistoryAnswer>
+                      </HistoryExchange>
+                    ))}
+                  </ExchangeHistory>
+                )}
+
                 <ReadingSection>
                   <ReadingLabel>Your reading</ReadingLabel>
                   <Response aria-hidden="true">
@@ -369,10 +428,13 @@ export function DrawPage() {
                     <Input
                       type="text"
                       value={followUpInput}
-                      onChange={(e) => setFollowUpInput(e.target.value)}
+                      onChange={handleFollowUpChange}
                       placeholder="Ask the cards…"
                       disabled={followUpStatus === 'loading'}
                     />
+                    {followUpInputError && (
+                      <ErrorMessage>{followUpInputError}</ErrorMessage>
+                    )}
                     <Button
                       type="submit"
                       disabled={followUpStatus === 'loading' || !followUpInput.trim() || !sessionToken}

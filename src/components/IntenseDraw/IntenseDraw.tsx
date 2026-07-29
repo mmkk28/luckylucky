@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { DrawnCard } from '../../../lib/cards/draw.js'
 import { cardImageUrl, CARD_BACK_URL } from '../../../lib/cards/deck.js'
+import { HoloCard } from '../HoloCard/HoloCard'
 import {
   Stage,
   Hint,
@@ -10,7 +11,6 @@ import {
   Slot,
   SlotLabel,
   SlotCardFlip,
-  SlotCard,
   SlotEmpty,
   SlotCardName,
   PickButton,
@@ -49,10 +49,12 @@ export function IntenseDraw({ preDrawnCards, onDraw, onShuffle }: Props) {
             {revealed[i] ? (
               <>
                 <SlotCardFlip>
-                  <SlotCard
+                  <HoloCard
                     src={cardImageUrl(revealed[i].id)}
                     alt={revealed[i].name}
                     reversed={revealed[i].isReversed}
+                    width={90}
+                    height={168}
                   />
                 </SlotCardFlip>
                 <SlotCardName>

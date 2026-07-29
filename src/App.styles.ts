@@ -1,4 +1,10 @@
 import styled from '@emotion/styled'
+import { keyframes } from '@emotion/react'
+
+const shimmer = keyframes`
+  0%   { background-position: 200% center; }
+  100% { background-position: -200% center; }
+`
 
 export const TopBar = styled.div`
   display: flex;
@@ -84,7 +90,24 @@ export const Wrapper = styled.main`
 
 export const Title = styled.h1`
   margin-bottom: 0.5rem;
-  color: var(--ll-primary, #111);
+  background: linear-gradient(
+    115deg,
+    var(--ll-primary, #111) 25%,
+    rgba(255, 255, 255, 0.9) 45%,
+    var(--ll-primary, #111) 55%,
+    var(--ll-primary, #111) 75%
+  );
+  background-size: 300% auto;
+  background-position: 100% center;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+
+  @media (prefers-reduced-motion: no-preference) {
+    &:hover {
+      animation: ${shimmer} 2s linear infinite;
+    }
+  }
 `
 
 export const Subtitle = styled.p`
@@ -162,6 +185,43 @@ export const ErrorMessage = styled.p`
   font-style: italic;
   margin-top: 1rem;
   line-height: 1.5;
+`
+
+export const ExchangeHistory = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin-top: 1.5rem;
+`
+
+export const HistoryExchange = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  opacity: 0.5;
+`
+
+export const HistoryQuestion = styled.p`
+  font-size: 0.78rem;
+  font-weight: 600;
+  font-style: italic;
+  color: var(--ll-primary, #333);
+  margin: 0;
+`
+
+export const HistoryAnswer = styled.div`
+  font-size: 0.85rem;
+  line-height: 1.65;
+  color: var(--ll-primary, #333);
+  padding: 0.7rem 1rem;
+  background: color-mix(in srgb, var(--ll-primary, #111) 4%, white);
+  border-left: 2px solid color-mix(in srgb, var(--ll-accent, #7c3aed) 50%, transparent);
+  border-radius: 0 8px 8px 0;
+
+  p {
+    margin: 0 0 0.4rem;
+    &:last-child { margin-bottom: 0; }
+  }
 `
 
 export const FollowUpSection = styled.div`
