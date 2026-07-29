@@ -101,8 +101,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     try {
       const reading = await generateValidated(prompt, persona?.declineLine)
 
-      for (const token of reading.split(/(\s+)/)) {
-        res.write(`data: ${JSON.stringify(token)}\n\n`)
+      // Split by whitespace but keep **bold phrases** as atomic tokens
+      const tokens = reading.match(/\*\*[^*]+\*\*|\S+|\s+/g) ?? []
+      for (const chunk of tokens) {
+        res.write(`data: ${JSON.stringify(chunk)}\n\n`)
       }
 
       // Send token before DONE so client can store it before closing the stream
