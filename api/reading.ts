@@ -101,12 +101,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     try {
       const reading = await generateValidated(prompt, persona?.declineLine)
 
-      for (const token of reading.split(/(\s+)/)) {
-        res.write(`data: ${JSON.stringify(token)}\n\n`)
-      }
-
-      // Send token before DONE so client can store it before closing the stream
       const readingToken = createReadingToken()
+      res.write(`data: ${JSON.stringify(reading)}\n\n`)
       res.write(`data: ${JSON.stringify({ _tok: readingToken })}\n\n`)
       res.write('data: [DONE]\n\n')
     } catch (err) {
