@@ -51,7 +51,7 @@ export const CardLayer = styled.img<{ offset: number }>`
   position: absolute;
   width: 90px;
   height: 168px;
-  object-fit: cover;
+  object-fit: fill;
   border-radius: 6px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
   top: ${({ offset }) => offset * -4}px;
