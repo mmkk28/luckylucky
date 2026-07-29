@@ -78,6 +78,7 @@ export function DrawPage() {
   const [sessionToken, setSessionToken] = useState<string | null>(null)
   const [followUpHistory, setFollowUpHistory] = useState<FollowUp[]>([])
   const [followUpInput, setFollowUpInput] = useState('')
+  const [followUpInputError, setFollowUpInputError] = useState('')
   const [followUpStatus, setFollowUpStatus] = useState<FollowUpStatus>('idle')
   const [followUpCapReached, setFollowUpCapReached] = useState(false)
   const [displayHistory, setDisplayHistory] = useState<{ question: string; reading: string }[]>([])
@@ -232,10 +233,26 @@ export function DrawPage() {
     // No SSE restart — user still needs to draw
   }
 
+  function validateFollowUpInput(value: string): string {
+    const trimmed = value.trim()
+    if (!trimmed) return 'Please enter a question.'
+    if (/<[a-z]/i.test(trimmed) || /javascript:/i.test(trimmed) || /on\w+\s*=/i.test(trimmed)) {
+      return 'Plain text only — no HTML or scripts.'
+    }
+    return ''
+  }
+
   async function handleFollowUp(e: React.FormEvent) {
     e.preventDefault()
-    if (!followUpInput.trim() || !sessionToken) return
 
+    const validationError = validateFollowUpInput(followUpInput)
+    if (validationError) {
+      setFollowUpInputError(validationError)
+      return
+    }
+    if (!sessionToken) return
+
+    setFollowUpInputError('')
     const submittedQuestion = followUpInput.trim()
     const historyQuestion = lastFollowUpQuestionRef.current === ''
       ? (question?.text ?? '')
@@ -302,6 +319,7 @@ export function DrawPage() {
     setSessionToken(null)
     setFollowUpHistory([])
     setFollowUpInput('')
+    setFollowUpInputError('')
     setFollowUpStatus('idle')
     setFollowUpCapReached(false)
     setDisplayHistory([])
@@ -405,10 +423,13 @@ export function DrawPage() {
                     <Input
                       type="text"
                       value={followUpInput}
-                      onChange={(e) => setFollowUpInput(e.target.value)}
+                      onChange={(e) => { setFollowUpInput(e.target.value); setFollowUpInputError('') }}
                       placeholder="Ask the cards…"
                       disabled={followUpStatus === 'loading'}
                     />
+                    {followUpInputError && (
+                      <ErrorMessage>{followUpInputError}</ErrorMessage>
+                    )}
                     <Button
                       type="submit"
                       disabled={followUpStatus === 'loading' || !followUpInput.trim() || !sessionToken}
