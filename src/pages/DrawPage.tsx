@@ -335,6 +335,13 @@ export function DrawPage() {
   const displayText = readingPhase === 'typewriter' ? typewriterText : readingText
   const isReadingVisible = readingPhase !== 'pending' || readingText.length > 0
 
+  function renderParagraph(text: string) {
+    const parts = text.split(/\*\*(.*?)\*\*/g)
+    return parts.map((part, index) =>
+      index % 2 === 1 ? <strong key={index}>{part}</strong> : part
+    )
+  }
+
   return (
     <>
       {mode === 'quick' && !drawnCards.length && (
@@ -399,7 +406,7 @@ export function DrawPage() {
                         <HistoryQuestion>"{entry.question}"</HistoryQuestion>
                         <HistoryAnswer>
                           {entry.reading.split(/\n\n+/).map((paragraph, paragraphIndex) => (
-                            <p key={paragraphIndex}>{paragraph}</p>
+                            <p key={paragraphIndex}>{renderParagraph(paragraph)}</p>
                           ))}
                         </HistoryAnswer>
                       </HistoryExchange>
@@ -411,7 +418,7 @@ export function DrawPage() {
                   <ReadingLabel>Your reading</ReadingLabel>
                   <Response aria-hidden="true">
                     {displayText.split(/\n\n+/).map((para, i) => (
-                      <p key={i}>{para}</p>
+                      <p key={i}>{renderParagraph(para)}</p>
                     ))}
                   </Response>
                 </ReadingSection>

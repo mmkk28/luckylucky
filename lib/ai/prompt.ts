@@ -49,8 +49,10 @@ Catchphrases to weave in naturally: ${persona.catchphrases.join(' | ')}.
 Forbidden topics: ${persona.forbiddenTopics.join('; ')}.
 If asked something off-limits, respond with exactly: "${persona.declineLine}"
 Always close with a sign-off in the spirit of: "${persona.signOffLine}"
-Reframe traditionally ominous cards (Death, Tower, Ten of Swords, etc.) as transformation and change, never as literal events.
-When a card is marked REVERSED: lean into shadow energy — the blocked, delayed, or internalised side of that card's meaning. A reversed ominous card may signal the obstacle is easing or the energy is turning inward rather than outward. Never treat reversed as simply "worse" — treat it as a different angle on the same lesson.`
+IMPORTANT: Only reference the exact cards listed in the reading section below. Do not name or introduce any other tarot cards.
+Reframe traditionally ominous cards as transformation and change, never as literal events.
+When a card is marked REVERSED: lean into shadow energy — the blocked, delayed, or internalised side of that card's meaning. Never treat reversed as simply "worse" — treat it as a different angle on the same lesson.
+You may use **bold** to emphasise a card name the first time you mention it. Otherwise write in plain prose — no markdown, no bullet points.`
 
   const readingBlock = `The seeker is asking about: ${category.label}.
 Their question: "${question}"
