@@ -12,9 +12,9 @@ import deckData from '../../docs/tarot-deck.json'
 import { QuickDraw } from '../components/QuickDraw/QuickDraw'
 import { IntenseDraw } from '../components/IntenseDraw/IntenseDraw'
 import { HoloCard } from '../components/HoloCard/HoloCard'
+import { ReadingLoader } from '../components/ReadingLoader/ReadingLoader'
 import { RevealWrapper, CardName } from '../components/QuickDraw/QuickDraw.styles'
 import {
-  Subtitle,
   Input,
   Button,
   ErrorLine,
@@ -335,6 +335,13 @@ export function DrawPage() {
   const displayText = readingPhase === 'typewriter' ? typewriterText : readingText
   const isReadingVisible = readingPhase !== 'pending' || readingText.length > 0
 
+  function renderParagraph(text: string) {
+    const parts = text.split(/\*\*(.*?)\*\*/g)
+    return parts.map((part, index) =>
+      index % 2 === 1 ? <strong key={index}>{part}</strong> : part
+    )
+  }
+
   return (
     <>
       {mode === 'quick' && !drawnCards.length && (
@@ -376,9 +383,7 @@ export function DrawPage() {
           )}
 
           <div>
-            {!isReadingVisible && (
-              <Subtitle aria-live="polite">The cards are speaking…</Subtitle>
-            )}
+            {!isReadingVisible && <ReadingLoader />}
 
             {readingPhase === 'error' && (
               <div aria-live="polite">
@@ -401,7 +406,7 @@ export function DrawPage() {
                         <HistoryQuestion>"{entry.question}"</HistoryQuestion>
                         <HistoryAnswer>
                           {entry.reading.split(/\n\n+/).map((paragraph, paragraphIndex) => (
-                            <p key={paragraphIndex}>{paragraph}</p>
+                            <p key={paragraphIndex}>{renderParagraph(paragraph)}</p>
                           ))}
                         </HistoryAnswer>
                       </HistoryExchange>
@@ -413,7 +418,7 @@ export function DrawPage() {
                   <ReadingLabel>Your reading</ReadingLabel>
                   <Response aria-hidden="true">
                     {displayText.split(/\n\n+/).map((para, i) => (
-                      <p key={i}>{para}</p>
+                      <p key={i}>{renderParagraph(para)}</p>
                     ))}
                   </Response>
                 </ReadingSection>
