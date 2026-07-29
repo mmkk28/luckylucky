@@ -26,6 +26,10 @@ import {
   FollowUpSection,
   FollowUpLabel,
   ScreenReaderOnly,
+  ExchangeHistory,
+  HistoryExchange,
+  HistoryQuestion,
+  HistoryAnswer,
 } from '../App.styles'
 
 type ReadingPhase = 'pending' | 'streaming' | 'done' | 'typewriter' | 'error'
@@ -76,6 +80,8 @@ export function DrawPage() {
   const [followUpInput, setFollowUpInput] = useState('')
   const [followUpStatus, setFollowUpStatus] = useState<FollowUpStatus>('idle')
   const [followUpCapReached, setFollowUpCapReached] = useState(false)
+  const [displayHistory, setDisplayHistory] = useState<{ question: string; reading: string }[]>([])
+  const lastFollowUpQuestionRef = useRef('')
 
   const abortRef = useRef<AbortController | null>(null)
 
@@ -230,6 +236,12 @@ export function DrawPage() {
     e.preventDefault()
     if (!followUpInput.trim() || !sessionToken) return
 
+    const submittedQuestion = followUpInput.trim()
+    const historyQuestion = lastFollowUpQuestionRef.current === ''
+      ? (question?.text ?? '')
+      : lastFollowUpQuestionRef.current
+    const currentReading = readingText
+
     const newHistory: FollowUp[] = [
       ...followUpHistory,
       { question: question?.text ?? '', reading: readingText },
@@ -242,7 +254,7 @@ export function DrawPage() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          question: followUpInput.trim(),
+          question: submittedQuestion,
           personaId,
           categoryId,
           cardsDrawn: drawnCards,
@@ -254,6 +266,8 @@ export function DrawPage() {
       const data = await res.json()
 
       if (data.capReached) {
+        setDisplayHistory(prev => [...prev, { question: historyQuestion, reading: currentReading }])
+        lastFollowUpQuestionRef.current = submittedQuestion
         setReadingText(data.reading)
         setReadingPhase('done')
         setFollowUpCapReached(true)
@@ -262,6 +276,8 @@ export function DrawPage() {
         return
       }
 
+      setDisplayHistory(prev => [...prev, { question: historyQuestion, reading: currentReading }])
+      lastFollowUpQuestionRef.current = submittedQuestion
       setFollowUpHistory(newHistory)
       setReadingText(data.reading)
       setSessionToken(data.token ?? null)
@@ -288,6 +304,8 @@ export function DrawPage() {
     setFollowUpInput('')
     setFollowUpStatus('idle')
     setFollowUpCapReached(false)
+    setDisplayHistory([])
+    lastFollowUpQuestionRef.current = ''
     setDrawKey((k) => k + 1)
   }
 
@@ -353,6 +371,21 @@ export function DrawPage() {
 
             {isReadingVisible && readingPhase !== 'error' && displayText && (
               <>
+                {displayHistory.length > 0 && (
+                  <ExchangeHistory>
+                    {displayHistory.map((entry, index) => (
+                      <HistoryExchange key={index}>
+                        <HistoryQuestion>"{entry.question}"</HistoryQuestion>
+                        <HistoryAnswer>
+                          {entry.reading.split(/\n\n+/).map((paragraph, paragraphIndex) => (
+                            <p key={paragraphIndex}>{paragraph}</p>
+                          ))}
+                        </HistoryAnswer>
+                      </HistoryExchange>
+                    ))}
+                  </ExchangeHistory>
+                )}
+
                 <ReadingSection>
                   <ReadingLabel>Your reading</ReadingLabel>
                   <Response aria-hidden="true">

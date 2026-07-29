@@ -187,6 +187,43 @@ export const ErrorMessage = styled.p`
   line-height: 1.5;
 `
 
+export const ExchangeHistory = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin-top: 1.5rem;
+`
+
+export const HistoryExchange = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  opacity: 0.5;
+`
+
+export const HistoryQuestion = styled.p`
+  font-size: 0.78rem;
+  font-weight: 600;
+  font-style: italic;
+  color: var(--ll-primary, #333);
+  margin: 0;
+`
+
+export const HistoryAnswer = styled.div`
+  font-size: 0.85rem;
+  line-height: 1.65;
+  color: var(--ll-primary, #333);
+  padding: 0.7rem 1rem;
+  background: color-mix(in srgb, var(--ll-primary, #111) 4%, white);
+  border-left: 2px solid color-mix(in srgb, var(--ll-accent, #7c3aed) 50%, transparent);
+  border-radius: 0 8px 8px 0;
+
+  p {
+    margin: 0 0 0.4rem;
+    &:last-child { margin-bottom: 0; }
+  }
+`
+
 export const FollowUpSection = styled.div`
   margin-top: 1.25rem;
   display: flex;

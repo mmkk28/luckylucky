@@ -1,12 +1,7 @@
 import { useRef } from 'react'
 import styled from '@emotion/styled'
-import { keyframes, css } from '@emotion/react'
+import { css } from '@emotion/react'
 import { CARD_BACK_URL } from '../../../lib/cards/deck.js'
-
-const holoSweep = keyframes`
-  0%   { background-position: 200% 50%; }
-  100% { background-position: -200% 50%; }
-`
 
 const holoOverlays = css`
   &::before {
@@ -14,26 +9,18 @@ const holoOverlays = css`
     position: absolute;
     inset: 0;
     border-radius: inherit;
-    background: linear-gradient(
-      115deg,
-      transparent 20%,
-      rgba(255, 255, 255, 0.08) 35%,
-      rgba(210, 235, 255, 0.35) 42%,
-      rgba(255, 255, 255, 0.55) 50%,
-      rgba(220, 255, 235, 0.35) 58%,
-      rgba(255, 255, 255, 0.08) 65%,
-      transparent 80%
+    background: radial-gradient(
+      circle at var(--holo-x, 50%) var(--holo-y, 50%),
+      rgba(255, 255, 255, 0.38) 0%,
+      rgba(210, 235, 255, 0.25) 20%,
+      rgba(220, 255, 235, 0.15) 40%,
+      transparent 65%
     );
-    background-size: 300% 300%;
-    opacity: 0;
     mix-blend-mode: screen;
+    opacity: 0;
     transition: opacity 0.3s ease;
     pointer-events: none;
     z-index: 1;
-
-    @media (prefers-reduced-motion: no-preference) {
-      animation: ${holoSweep} 3.5s linear infinite;
-    }
   }
 
   &::after {
@@ -136,6 +123,10 @@ export function HoloCard({ src, alt, reversed = false, width = 120, height = 210
     const element = sceneRef.current
     if (!element) return
     const rect = element.getBoundingClientRect()
+    const x = ((e.clientX - rect.left) / rect.width) * 100
+    const y = ((e.clientY - rect.top) / rect.height) * 100
+    element.style.setProperty('--holo-x', `${x}%`)
+    element.style.setProperty('--holo-y', `${y}%`)
     tiltRef.current = {
       rx: ((e.clientY - rect.top - rect.height / 2) / rect.height) * -20,
       ry: ((e.clientX - rect.left - rect.width / 2) / rect.width) * 20,
@@ -144,6 +135,11 @@ export function HoloCard({ src, alt, reversed = false, width = 120, height = 210
   }
 
   function handleMouseLeave() {
+    const element = sceneRef.current
+    if (element) {
+      element.style.removeProperty('--holo-x')
+      element.style.removeProperty('--holo-y')
+    }
     tiltRef.current = { rx: 0, ry: 0 }
     applyTransform(250)
   }
