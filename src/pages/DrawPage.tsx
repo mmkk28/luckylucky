@@ -32,38 +32,8 @@ import {
   HistoryAnswer,
 } from '../App.styles'
 
-type ReadingPhase = 'pending' | 'streaming' | 'done' | 'typewriter' | 'error'
+type ReadingPhase = 'pending' | 'done' | 'error'
 type FollowUpStatus = 'idle' | 'loading' | 'done' | 'error'
-
-async function drainSSE(
-  reader: ReadableStreamDefaultReader<Uint8Array>,
-  onText: (chunk: string) => void,
-  onToken: (token: string) => void,
-): Promise<void> {
-  const decoder = new TextDecoder()
-  let buffer = ''
-  while (true) {
-    const { done, value } = await reader.read()
-    if (done) break
-    buffer += decoder.decode(value, { stream: true })
-    const lines = buffer.split('\n')
-    buffer = lines.pop() ?? ''
-    for (const line of lines) {
-      if (!line.startsWith('data: ')) continue
-      const raw = line.slice(6)
-      if (raw === '[DONE]') return
-      if (raw === '[ERROR]') throw new Error('stream error')
-      try {
-        const parsed = JSON.parse(raw)
-        if (parsed && typeof parsed === 'object' && '_tok' in parsed) {
-          onToken(parsed._tok as string)
-        } else {
-          onText(String(parsed))
-        }
-      } catch { /* skip malformed chunk */ }
-    }
-  }
-}
 
 const personas = personasData as Persona[]
 const categories = categoriesData as Category[]
@@ -92,7 +62,7 @@ export function DrawPage() {
   )
   const preDrawnRef = useRef(preDrawnCards)
 
-  // Increments only when user draws — triggers SSE. Starts at 0 so SSE never fires on mount.
+  // Increments only when user draws — triggers fetch. Starts at 0 so fetch never fires on mount.
   const [readingTrigger, setReadingTrigger] = useState(0)
   const readingCardsRef = useRef<DrawnCard[]>([])
 
@@ -103,7 +73,6 @@ export function DrawPage() {
 
   const [readingText, setReadingText] = useState('')
   const [readingPhase, setReadingPhase] = useState<ReadingPhase>('pending')
-  const [typewriterText, setTypewriterText] = useState('')
 
   const [sessionToken, setSessionToken] = useState<string | null>(null)
   const [followUpHistory, setFollowUpHistory] = useState<FollowUp[]>([])
@@ -127,45 +96,26 @@ export function DrawPage() {
     setReadingPhase('pending')
     setSessionToken(null)
 
-    const body = JSON.stringify({
-      question: question.text,
-      personaId,
-      categoryId,
-      cardsDrawn: readingCardsRef.current,
-    })
-
     ;(async () => {
       try {
         const res = await fetch('/api/reading', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'Accept': 'text/event-stream' },
-          body,
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            question: question.text,
+            personaId,
+            categoryId,
+            cardsDrawn: readingCardsRef.current,
+          }),
           signal: controller.signal,
         })
-        if (!res.ok || !res.body) throw new Error(`${res.status}`)
-        await drainSSE(
-          res.body.getReader(),
-          (chunk) => setReadingText((prev) => prev + chunk),
-          (token) => setSessionToken(token),
-        )
+        if (!res.ok) throw new Error(`${res.status}`)
+        const data = await res.json()
+        setReadingText(data.reading)
+        setSessionToken(data.token ?? null)
         setReadingPhase('done')
       } catch (err) {
-        if ((err as Error).name === 'AbortError') return
-        try {
-          const res = await fetch('/api/reading', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body,
-            signal: controller.signal,
-          })
-          if (!res.ok) throw new Error(`${res.status}`)
-          const data = await res.json()
-          setReadingText(data.reading)
-          setSessionToken(data.token ?? null)
-          setReadingPhase('typewriter')
-        } catch (fallbackErr) {
-          if ((fallbackErr as Error).name !== 'AbortError') setReadingPhase('error')
-        }
+        if ((err as Error).name !== 'AbortError') setReadingPhase('error')
       }
     })()
 
@@ -173,34 +123,7 @@ export function DrawPage() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [readingTrigger])
 
-  useEffect(() => {
-    if (readingPhase !== 'typewriter' || !readingText) return
-
-    setTypewriterText('')
-    let i = 0
-    const prefersReduced =
-      typeof window !== 'undefined' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches
-
-    if (prefersReduced) {
-      setTypewriterText(readingText)
-      setReadingPhase('done')
-      return
-    }
-
-    const interval = setInterval(() => {
-      i++
-      setTypewriterText(readingText.slice(0, i))
-      if (i >= readingText.length) {
-        clearInterval(interval)
-        setReadingPhase('done')
-      }
-    }, 18)
-
-    return () => clearInterval(interval)
-  }, [readingPhase, readingText])
-
-  if (!persona || !question || (mode !== 'quick' && mode !== 'intense')) {
+if (!persona || !question || (mode !== 'quick' && mode !== 'intense')) {
     return <Navigate to={`/read/${personaId}`} replace />
   }
 
@@ -308,7 +231,6 @@ export function DrawPage() {
     setDrawnCards([])
     setReadingText('')
     setReadingPhase('pending')
-    setTypewriterText('')
     setSessionToken(null)
     setFollowUpHistory([])
     setFollowUpInput('')
@@ -320,7 +242,6 @@ export function DrawPage() {
     setDrawKey((k) => k + 1)
   }
 
-  const displayText = readingPhase === 'typewriter' ? typewriterText : readingText
   const isReadingVisible = readingPhase !== 'pending' || readingText.length > 0
 
   function renderParagraph(text: string) {
@@ -385,7 +306,7 @@ export function DrawPage() {
               </div>
             )}
 
-            {isReadingVisible && readingPhase !== 'error' && displayText && (
+            {isReadingVisible && readingPhase !== 'error' && readingText && (
               <>
                 {displayHistory.length > 0 && (
                   <ExchangeHistory>
@@ -405,14 +326,14 @@ export function DrawPage() {
                 <ReadingSection>
                   <ReadingLabel>Your reading</ReadingLabel>
                   <Response aria-hidden="true">
-                    {displayText.split(/\n\n+/).map((para, i) => (
+                    {readingText.split(/\n\n+/).map((para, i) => (
                       <p key={i}>{renderParagraph(para)}</p>
                     ))}
                   </Response>
                 </ReadingSection>
 
                 <ScreenReaderOnly aria-live="polite" aria-atomic="true">
-                  {readingPhase === 'done' ? displayText : ''}
+                  {readingPhase === 'done' ? readingText : ''}
                 </ScreenReaderOnly>
 
                 {readingPhase === 'done' && !followUpCapReached && (

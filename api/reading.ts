@@ -82,39 +82,12 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     }
   }
 
-  // Initial reading path (SSE)
+  // Initial reading path
   const prompt =
     persona && category && cardsDrawn?.length
       ? buildPrompt({ persona, category, question, cardsDrawn })
       : question
 
-  const wantsSSE = req.headers['accept']?.includes('text/event-stream')
-
-  if (wantsSSE) {
-    res.writeHead(200, {
-      'Content-Type': 'text/event-stream; charset=utf-8',
-      'Cache-Control': 'no-cache, no-transform',
-      'Connection': 'keep-alive',
-      'X-Accel-Buffering': 'no',
-    })
-
-    try {
-      const reading = await generateValidated(prompt, persona?.declineLine)
-
-      const readingToken = createReadingToken()
-      res.write(`data: ${JSON.stringify(reading)}\n\n`)
-      res.write(`data: ${JSON.stringify({ _tok: readingToken })}\n\n`)
-      res.write('data: [DONE]\n\n')
-    } catch (err) {
-      console.error('[/api/reading SSE]', err)
-      res.write('data: [ERROR]\n\n')
-    }
-
-    res.end()
-    return
-  }
-
-  // Initial reading JSON fallback (non-SSE)
   try {
     const reading = await generateValidated(prompt, persona?.declineLine)
     const readingToken = createReadingToken()
