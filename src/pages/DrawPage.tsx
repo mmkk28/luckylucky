@@ -35,6 +35,36 @@ import {
 type ReadingPhase = 'pending' | 'streaming' | 'done' | 'typewriter' | 'error'
 type FollowUpStatus = 'idle' | 'loading' | 'done' | 'error'
 
+async function drainSSE(
+  reader: ReadableStreamDefaultReader<Uint8Array>,
+  onText: (chunk: string) => void,
+  onToken: (token: string) => void,
+): Promise<void> {
+  const decoder = new TextDecoder()
+  let buffer = ''
+  while (true) {
+    const { done, value } = await reader.read()
+    if (done) break
+    buffer += decoder.decode(value, { stream: true })
+    const lines = buffer.split('\n')
+    buffer = lines.pop() ?? ''
+    for (const line of lines) {
+      if (!line.startsWith('data: ')) continue
+      const raw = line.slice(6)
+      if (raw === '[DONE]') return
+      if (raw === '[ERROR]') throw new Error('stream error')
+      try {
+        const parsed = JSON.parse(raw)
+        if (parsed && typeof parsed === 'object' && '_tok' in parsed) {
+          onToken(parsed._tok as string)
+        } else {
+          onText(String(parsed))
+        }
+      } catch { /* skip malformed chunk */ }
+    }
+  }
+}
+
 const personas = personasData as Persona[]
 const categories = categoriesData as Category[]
 const deck = deckData as { id: string; name: string }[]
@@ -87,7 +117,6 @@ export function DrawPage() {
   const abortRef = useRef<AbortController | null>(null)
 
   useEffect(() => {
-    // Only fire after the user has drawn (readingTrigger > 0)
     if (!persona || !question || !readingTrigger) return
 
     abortRef.current?.abort()
@@ -98,60 +127,27 @@ export function DrawPage() {
     setReadingPhase('pending')
     setSessionToken(null)
 
-    const cards = readingCardsRef.current
+    const body = JSON.stringify({
+      question: question.text,
+      personaId,
+      categoryId,
+      cardsDrawn: readingCardsRef.current,
+    })
 
     ;(async () => {
       try {
         const res = await fetch('/api/reading', {
           method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Accept': 'text/event-stream',
-          },
-          body: JSON.stringify({
-            question: question.text,
-            personaId,
-            categoryId,
-            cardsDrawn: cards,
-          }),
+          headers: { 'Content-Type': 'application/json', 'Accept': 'text/event-stream' },
+          body,
           signal: controller.signal,
         })
-
         if (!res.ok || !res.body) throw new Error(`${res.status}`)
-
-        const reader = res.body.getReader()
-        const decoder = new TextDecoder()
-        let buffer = ''
-
-        while (true) {
-          const { done, value } = await reader.read()
-          if (done) break
-
-          buffer += decoder.decode(value, { stream: true })
-          const lines = buffer.split('\n')
-          buffer = lines.pop() ?? ''
-
-          for (const line of lines) {
-            if (!line.startsWith('data: ')) continue
-            const raw = line.slice(6)
-            if (raw === '[DONE]') {
-              setReadingPhase('done')
-              return
-            }
-            if (raw === '[ERROR]') throw new Error('stream error')
-            try {
-              const parsed = JSON.parse(raw)
-              if (parsed && typeof parsed === 'object' && '_tok' in parsed) {
-                setSessionToken(parsed._tok as string)
-              } else {
-                setReadingText((prev) => prev + String(parsed))
-              }
-            } catch {
-              // malformed chunk — skip
-            }
-          }
-        }
-
+        await drainSSE(
+          res.body.getReader(),
+          (chunk) => setReadingText((prev) => prev + chunk),
+          (token) => setSessionToken(token),
+        )
         setReadingPhase('done')
       } catch (err) {
         if ((err as Error).name === 'AbortError') return
@@ -159,12 +155,7 @@ export function DrawPage() {
           const res = await fetch('/api/reading', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              question: question.text,
-              personaId,
-              categoryId,
-              cardsDrawn: cards,
-            }),
+            body,
             signal: controller.signal,
           })
           if (!res.ok) throw new Error(`${res.status}`)
@@ -173,8 +164,7 @@ export function DrawPage() {
           setSessionToken(data.token ?? null)
           setReadingPhase('typewriter')
         } catch (fallbackErr) {
-          if ((fallbackErr as Error).name === 'AbortError') return
-          setReadingPhase('error')
+          if ((fallbackErr as Error).name !== 'AbortError') setReadingPhase('error')
         }
       }
     })()
