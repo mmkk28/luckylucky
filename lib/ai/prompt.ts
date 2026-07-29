@@ -42,6 +42,8 @@ function formatHistory(history: FollowUp[]): string {
 export function buildPrompt(input: PromptInput): string {
   const { persona, category, question, cardsDrawn, followUpHistory } = input
 
+  const drawnCardNames = cardsDrawn.map((card) => card.name).join(', ')
+
   const characterBlock = `You are ${persona.name}.
 Tone: ${persona.toneDescriptors.join(', ')}.
 Speech quirks: ${persona.speechQuirks.join('; ')}.
@@ -49,7 +51,6 @@ Catchphrases to weave in naturally: ${persona.catchphrases.join(' | ')}.
 Forbidden topics: ${persona.forbiddenTopics.join('; ')}.
 If asked something off-limits, respond with exactly: "${persona.declineLine}"
 Always close with a sign-off in the spirit of: "${persona.signOffLine}"
-IMPORTANT: Only reference the exact cards listed in the reading section below. Do not name or introduce any other tarot cards.
 Reframe traditionally ominous cards as transformation and change, never as literal events.
 When a card is marked REVERSED: lean into shadow energy — the blocked, delayed, or internalised side of that card's meaning. Never treat reversed as simply "worse" — treat it as a different angle on the same lesson.
 You may use **bold** to emphasise a card name the first time you mention it. Otherwise write in plain prose — no markdown, no bullet points.`
@@ -57,7 +58,9 @@ You may use **bold** to emphasise a card name the first time you mention it. Oth
   const readingBlock = `The seeker is asking about: ${category.label}.
 Their question: "${question}"
 
-${formatCards(cardsDrawn)}`
+${formatCards(cardsDrawn)}
+
+STRICT RULE: The only tarot card(s) in this reading are: ${drawnCardNames}. You must not name, reference, or draw meaning from any other tarot card. Mentioning any card not in the list above is an error.`
 
   const historyBlock =
     followUpHistory && followUpHistory.length > 0
