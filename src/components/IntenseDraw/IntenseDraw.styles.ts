@@ -85,18 +85,6 @@ export const SlotCardFlip = styled.div`
   animation: ${flipIn} 0.4s ease-out;
 `
 
-export const SlotCard = styled.img<{ reversed: boolean }>`
-  width: 90px;
-  height: 168px;
-  object-fit: cover;
-  border-radius: 6px;
-  border: 2px solid white;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
-  transform: ${({ reversed }) => (reversed ? 'rotate(180deg)' : 'none')};
-  display: block;
-  filter: var(--ll-card-filter, none);
-`
-
 export const SlotEmpty = styled.div`
   width: 90px;
   height: 168px;
@@ -148,5 +136,10 @@ export const ShuffleLink = styled.button`
   &:hover {
     background: var(--ll-primary, #333);
     color: #fff;
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--ll-primary, #111);
+    outline-offset: 2px;
   }
 `

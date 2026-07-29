@@ -1,18 +1,18 @@
 import { useState, useEffect, useRef } from 'react'
 import { useParams, Navigate } from 'react-router-dom'
-import personasData from '../../docs/persona-schemas-final.json'
-import categoriesData from '../../docs/categories.json'
-import deckData from '../../docs/tarot-deck.json'
 import type { Persona } from '../../lib/personas/types.js'
 import type { Category } from '../../lib/categories/types.js'
 import type { DrawnCard } from '../../lib/cards/draw.js'
-import { drawCards } from '../../lib/cards/draw.js'
 import type { FollowUp } from '../../lib/ai/prompt.js'
+import { drawCards } from '../../lib/cards/draw.js'
+import { cardImageUrl } from '../../lib/cards/deck.js'
+import personasData from '../../docs/persona-schemas-final.json'
+import categoriesData from '../../docs/categories.json'
+import deckData from '../../docs/tarot-deck.json'
 import { QuickDraw } from '../components/QuickDraw/QuickDraw'
 import { IntenseDraw } from '../components/IntenseDraw/IntenseDraw'
-import { RevealWrapper, CardName } from '../components/QuickDraw/QuickDraw.styles'
 import { HoloCard } from '../components/HoloCard/HoloCard'
-import { cardImageUrl } from '../../lib/cards/deck.js'
+import { RevealWrapper, CardName } from '../components/QuickDraw/QuickDraw.styles'
 import {
   Subtitle,
   Input,
@@ -233,6 +233,11 @@ export function DrawPage() {
     // No SSE restart — user still needs to draw
   }
 
+  function handleFollowUpChange(e: React.ChangeEvent<HTMLInputElement>) {
+    setFollowUpInput(e.target.value)
+    setFollowUpInputError('')
+  }
+
   function validateFollowUpInput(value: string): string {
     const trimmed = value.trim()
     if (!trimmed) return 'Please enter a question.'
@@ -423,7 +428,7 @@ export function DrawPage() {
                     <Input
                       type="text"
                       value={followUpInput}
-                      onChange={(e) => { setFollowUpInput(e.target.value); setFollowUpInputError('') }}
+                      onChange={handleFollowUpChange}
                       placeholder="Ask the cards…"
                       disabled={followUpStatus === 'loading'}
                     />
