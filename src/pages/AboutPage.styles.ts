@@ -36,6 +36,12 @@ export const ProfileRow = styled.div`
   display: flex;
   gap: 1.5rem;
   align-items: flex-start;
+
+  @media (max-width: 480px) {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
 `
 
 export const Avatar = styled.img`
@@ -80,6 +86,10 @@ export const Divider = styled.hr`
   border-top: 2px solid var(--ll-accent, #D7AAA5);
   margin: 0;
   align-self: flex-start;
+
+  @media (max-width: 480px) {
+    align-self: center;
+  }
 `
 
 export const Bio = styled.p`
@@ -94,6 +104,10 @@ export const LinkRow = styled.div`
   display: flex;
   gap: 0.75rem;
   flex-wrap: wrap;
+
+  @media (max-width: 480px) {
+    justify-content: center;
+  }
 `
 
 export const ExternalLink = styled.a`
