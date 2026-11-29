@@ -35,7 +35,7 @@ export default function App() {
           <Route path=":personaId/:questionIndex" element={<SampleDrawPage />} />
         </Route>
 
-        <Route path="*"element={<Navigate to="/" replace />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>
   )
