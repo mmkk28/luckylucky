@@ -179,6 +179,25 @@ export const Button = styled.button`
   }
 `
 
+export const SampleNotice = styled.p`
+  margin: 0 0 1.25rem;
+  padding: 0.6rem 0.9rem;
+  border: 1.5px dashed var(--ll-primary, #333);
+  border-radius: 8px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--ll-primary, #333);
+  text-align: center;
+`
+
+export const SampleActions = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+`
+
 export const ErrorMessage = styled.p`
   color: var(--ll-primary, #444);
   opacity: 0.8;

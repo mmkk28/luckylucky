@@ -13,11 +13,17 @@ import {
   ContrastToggleTrack,
   Wrapper,
   Title,
+  SampleNotice,
 } from '../../App.styles'
+import { SAMPLE_NOTICE } from '../../../lib/sample/sampleReadings.js'
 
 const personas = personasData as Persona[]
 
-export function Layout() {
+type Props = {
+  isSample?: boolean
+}
+
+export function Layout({ isSample = false }: Props) {
   const { personaId } = useParams()
   const { highContrast, toggle } = useHighContrast()
 
@@ -60,6 +66,8 @@ export function Layout() {
         </TopBar>
 
         <Title>Lucky Lucky</Title>
+
+        {isSample && <SampleNotice>{SAMPLE_NOTICE}</SampleNotice>}
 
         {persona && <PersonaHeader persona={persona} />}
 
