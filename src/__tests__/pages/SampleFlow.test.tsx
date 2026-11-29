@@ -145,4 +145,15 @@ describe('sample reading flow', () => {
     renderAt('/sample/auntie/9')
     expect(window.location.pathname).toBe('/sample/auntie')
   })
+
+  it.each([
+    ['/sample/auntie/9?hc=1', '/sample/auntie'],
+    ['/sample/mystic/0?hc=1', '/sample'],
+    ['/sample/mystic?hc=1', '/sample'],
+  ])('keeps high contrast on when redirecting %s', (path, expectedPath) => {
+    renderAt(path)
+    expect(window.location.pathname).toBe(expectedPath)
+    expect(window.location.search).toBe('?hc=1')
+    expect(screen.getByRole('switch')).toHaveAttribute('aria-checked', 'true')
+  })
 })

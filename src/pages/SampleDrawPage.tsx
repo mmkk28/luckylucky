@@ -23,7 +23,7 @@ import {
   ScreenReaderOnly,
   SampleActions,
 } from '../App.styles'
-import { useNavigateHC } from '../hooks/useNavigateHC'
+import { useNavigateHC, useHCPath } from '../hooks/useNavigateHC'
 
 // Brief pause so the local reading still feels like the cards are speaking
 const SAMPLE_READING_DELAY_MS = 1200
@@ -45,6 +45,7 @@ function renderParagraph(text: string) {
 export function SampleDrawPage() {
   const { personaId, questionIndex } = useParams()
   const navigate = useNavigateHC()
+  const withHC = useHCPath()
 
   const persona = personas.find((candidate) => candidate.id === personaId) ?? null
   const question = sampleQuestions[Number(questionIndex)] ?? null
@@ -59,8 +60,8 @@ export function SampleDrawPage() {
     return () => clearTimeout(timer)
   }, [drawnCards])
 
-  if (personaId !== SAMPLE_PERSONA_ID || !persona) return <Navigate to="/sample" replace />
-  if (!question) return <Navigate to={`/sample/${personaId}`} replace />
+  if (personaId !== SAMPLE_PERSONA_ID || !persona) return <Navigate to={withHC('/sample')} replace />
+  if (!question) return <Navigate to={withHC(`/sample/${personaId}`)} replace />
 
   const drawnCard = drawnCards[0]
   const readingText = drawnCard
