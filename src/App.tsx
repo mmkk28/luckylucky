@@ -8,6 +8,9 @@ import { CategoryPickerPage } from './pages/CategoryPickerPage'
 import { QuestionPickerPage } from './pages/QuestionPickerPage'
 import { ModePickerPage } from './pages/ModePickerPage'
 import { DrawPage } from './pages/DrawPage'
+import { SamplePersonaPage } from './pages/SamplePersonaPage'
+import { SampleQuestionPage } from './pages/SampleQuestionPage'
+import { SampleDrawPage } from './pages/SampleDrawPage'
 
 export default function App() {
   return (
@@ -24,6 +27,12 @@ export default function App() {
           <Route path=":personaId/:categoryId" element={<QuestionPickerPage />} />
           <Route path=":personaId/:categoryId/:questionIndex" element={<ModePickerPage />} />
           <Route path=":personaId/:categoryId/:questionIndex/:mode" element={<DrawPage />} />
+        </Route>
+
+        <Route path="sample" element={<Layout isSample />}>
+          <Route index element={<SamplePersonaPage />} />
+          <Route path=":personaId" element={<SampleQuestionPage />} />
+          <Route path=":personaId/:questionIndex" element={<SampleDrawPage />} />
         </Route>
 
         <Route path="*" element={<Navigate to="/" replace />} />

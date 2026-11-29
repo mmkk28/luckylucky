@@ -33,7 +33,7 @@ export function LandingPage() {
         <Logo src={`${GCS}/logo.png`} alt="Lucky Lucky" />
       </LogoWrapper>
       <Tagline>The cards have been waiting.</Tagline>
-      <StartButton to="/read">Start reading</StartButton>
+      <StartButton to="/sample">Try a sample reading</StartButton>
       <AboutLink to="/about">Behind Lucky Lucky →</AboutLink>
     </Hero>
   )
